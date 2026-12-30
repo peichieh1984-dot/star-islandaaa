@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>星泡島大冒險</title>
+<meta name="claude:search" content="小學低年級的高清繪本風的怪獸收服 RPG。小朋友選隊長和夥伴怪獸，在島嶼地圖上走路、進草叢遇到野生怪獸、挑戰五個道場，答對題目就用星星泡泡收服怪獸。分成 ABC 英語島看圖聽音，和星泡學堂國語、英文、數學兩個版本，有圖鑑、徽章、升級和進化。An illustrated monster-catching quiz RPG for first graders.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{color-scheme:light;--ink:#26304f;--paper:#fffef6;--hot:#ee5a3a;--hot2:#a8301b;--sun:#ffd34d;--teal:#0f8279;--ver:#2f6fd0;--ver2:#1b438a;--tint:#bcd8ff}
+.abc{--ver:#d63c4a;--ver2:#8d1f31;--tint:#ffc9c4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#7fd3e0;color:var(--ink);font:17px/1.5 Huninn,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+h1,h2,p{margin:0;font-weight:400}h1{font-size:clamp(40px,9vw,68px);line-height:1.05}h2{font-size:clamp(24px,5vw,34px);line-height:1.15}
+/* 對話框：掌機遊戲的雙層外框 */
+.box,#tip,.soft,.stop,#who button,#card,#ans button{background:var(--paper);border:4px solid var(--ink);border-radius:6px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px var(--tint),0 4px 0 #26304f59}
+.soft{padding:5px 16px}
+.big{background:var(--hot);color:#fff;border:4px solid var(--ink);border-radius:6px;padding:8px 28px;font-size:22px;box-shadow:inset 0 -6px 0 var(--hot2),inset 0 4px 0 #ffffff59,0 4px 0 #26304f40}
+.big:active,.soft:active{transform:translateY(3px)}
+.num{font-weight:400}
+.px{image-rendering:pixelated;object-fit:contain}#bg .px{object-fit:cover;object-position:50% 100%}
+#bg,#bg .px{position:fixed;inset:0;width:100%;height:100%}
+.screen{position:fixed;inset:0;display:none}.screen.on{display:flex;flex-direction:column}
+#wipein{position:fixed;inset:0;background:var(--ink);z-index:30;pointer-events:none;clip-path:circle(0)}
+#wipein.go{animation:iris .8s steps(9)}@keyframes iris{from{clip-path:circle(75%)}45%,55%{clip-path:circle(75%);opacity:1}to{clip-path:circle(0)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+
+<style>
+#home{align-items:center;justify-content:safe center;gap:12px;padding:14px 16px;overflow:auto;text-align:center}
+#home h1{color:var(--paper);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
+#pick{width:min(760px,100%);padding:10px 14px 14px;flex:none}
+#who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+#who button{padding:6px 2px;font-size:17px;line-height:1.3;box-shadow:none;border-color:#26304f59}
+#who button[aria-pressed=true]{background:var(--sun);border-color:var(--ink)}
+#who .px{display:block;width:100%;height:clamp(72px,13vh,124px)}
+#gates{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(760px,100%);flex:none}
+#gates button{background:var(--ver);color:#fff;border:4px solid var(--ink);border-radius:10px 10px 4px 4px;padding:10px 10px 14px;box-shadow:inset 0 -8px 0 var(--ver2),inset 0 4px 0 #ffffff4d,0 6px 0 #26304f40;display:grid;justify-items:center;gap:4px;line-height:1.25}
+#gates button:active{transform:translateY(4px)}
+#gates i{background-size:cover;display:flex;justify-content:center;align-items:end;width:100%;background:var(--tint);border:4px solid var(--ink);border-radius:8px;overflow:hidden;height:clamp(96px,20vh,190px)}
+#gates .px{height:56%;flex:1 1 0}#gates .px:not(:nth-child(2)){scale:1.5;transform-origin:50% 90%}#gates .px:nth-child(2){height:112%;flex:2 1 0;margin:0 -8%}#gates .px:nth-child(3){flex:1 1 0}
+#gates b{font-weight:400;font-size:clamp(23px,5vw,34px)}#gates span{font-size:15px}
+</style>
+<main id="home" class="screen on">
+  <h1>星泡島大冒險</h1>
+  <div id="pick" class="box"><p>先選一位隊長</p><div id="who"></div></div>
+  <div id="gates">
+    <button class="abc" data-m="abc"><i id="g-abc" aria-hidden="true"></i><b>ABC 英語島</b><span>看圖聽音選句子</span></button>
+    <button data-m="star"><i id="g-star" aria-hidden="true"></i><b>星泡學堂</b><span>國語、英文、數學</span></button>
+  </div>
+  <button class="soft" id="test">試聽聲音</button>
+</main>
+
+<style>
+#map{padding:14px 16px;gap:12px;align-items:center;overflow:auto}
+#map>*{width:min(860px,100%);flex:none}
+#map header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#map h2{background:var(--ver);color:#fff;border:4px solid var(--ink);border-radius:12px;padding:6px 18px;box-shadow:inset 0 -5px 0 var(--ver2)}
+#trainer{display:grid;grid-template-columns:84px 1fr;gap:4px 12px;align-items:center;padding:12px 14px}
+#trainer>.px{width:84px;height:84px}
+#badges{display:flex;gap:6px;flex-wrap:wrap}#badges .px{width:40px;height:40px}
+.bar{display:block;height:12px;border-radius:6px;background:#26304f;padding:3px;overflow:hidden}.bar i{display:block;height:100%;border-radius:3px;background:#3a9bf0;transition:width .5s}
+#stops{display:grid;gap:10px}
+.stop{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;padding:6px 14px 6px 8px;text-align:left;position:relative}
+.stop .px{width:70px;height:70px}.stop b{font-weight:400;font-size:21px;display:block;line-height:1.25}.stop span{font-size:15px;display:block;line-height:1.35}
+.stop em{font-style:normal;font-size:18px;text-align:right}
+.stop:disabled{background:#d5d8e4;color:#4d5470;cursor:default}.stop:disabled .px{filter:brightness(0);opacity:.35}
+.stop.next{background:var(--sun)}
+#pals{padding:12px 14px}
+#pallist{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px;margin-top:6px}
+#pallist button{background:#eef3fb;border:3px solid transparent;border-radius:10px;padding:2px 2px 6px;text-align:center;font-size:14px;line-height:1.2}
+#pallist button:disabled{color:inherit;cursor:default}
+#pallist [aria-pressed=true]{background:var(--sun);border-color:var(--ink)}
+#pallist .px{width:100%;display:block}#pallist .no .px{filter:brightness(0);opacity:.13}#pallist small{display:block;font-size:13px}
+#src{background:var(--paper);border-radius:10px;padding:4px 12px;font-size:15px}#src:empty{display:none}
+#map #wipe{width:auto}
+</style>
+<main id="map" class="screen">
+  <header><h2 id="mt"></h2><span><button class="soft" id="swap">回首頁</button> <button class="big" id="back">回島上</button></span></header>
+  <section id="trainer" class="box"></section>
+  <div id="stops"></div>
+  <section id="pals" class="box"><span id="palcount"></span><div id="pallist"></div></section>
+  <p id="src"></p>
+  <button class="soft" id="wipe">清除這一區的紀錄</button>
+</main>
+
+<style>
+#world{padding:10px 12px 16px;gap:10px;align-items:center}#world>*{width:min(900px,100%)}
+#wtop{display:flex;gap:10px;align-items:center;justify-content:space-between;color:#fff;font-size:22px}#wtop .soft{color:var(--ink);font-size:17px}
+#wscreen{flex:1;min-height:0;position:relative;background:#1d2338;border:4px solid var(--ink);border-radius:12px 12px 12px 34px;padding:10px;display:flex}
+#wv{flex:1;width:100%;height:100%;image-rendering:pixelated;touch-action:none;border-radius:3px;cursor:pointer;display:block}
+#where{position:absolute;left:18px;top:18px;background:var(--paper);border:3px solid var(--ink);border-radius:4px;padding:1px 12px}
+#talk{position:absolute;left:16px;right:16px;bottom:16px;padding:12px 16px;display:none;font-size:clamp(20px,5vw,26px);line-height:1.5;max-height:calc(100% - 24px);overflow:auto}#talk.on{display:grid;gap:8px}
+#talk .keys{display:flex;gap:10px;justify-content:flex-end}#talk .keys button{min-width:96px;font-size:20px;padding:4px 18px}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.picks button{background:var(--tint);border:4px solid var(--ink);border-radius:6px;font-size:18px;padding:4px}.picks button{overflow:hidden}.picks .px{scale:1.35;transform-origin:50% 95%;display:block;width:100%;height:clamp(70px,16vh,130px)}
+.evo{position:relative;height:clamp(110px,26vh,220px)}.evo span,.evo .px{position:absolute;inset:0;width:100%;height:100%}.evo .old{opacity:0;animation:old 2.6s steps(8)}.evo .new{animation:new 2.6s steps(8)}
+@keyframes old{0%,30%{opacity:1;filter:none}60%{opacity:1;filter:brightness(0)}85%,to{opacity:0;filter:brightness(0)}}@keyframes new{0%,60%{opacity:0;filter:brightness(0)}85%{opacity:1;filter:brightness(0)}to{opacity:1;filter:none}}
+#wpad{display:flex;justify-content:space-between;align-items:center;padding:0 6px}
+#dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,48px)}#dpad button{background:#2a3150;border:0;color:#fff;touch-action:none;box-shadow:inset 0 4px 0 #ffffff33;display:grid;place-items:center}#dpad button:active,#dpad .down{background:#4b5788}
+#dpad svg{width:24px}#d-up{grid-area:1/2;border-radius:10px 10px 0 0}#d-left{grid-area:2/1;border-radius:10px 0 0 10px}#d-right{grid-area:2/3;border-radius:0 10px 10px 0}#d-down{grid-area:3/2;border-radius:0 0 10px 10px;box-shadow:inset 0 -6px 0 #151a30!important}#dpad::before{content:"";grid-area:2/2;background:#2a3150}
+#wa{width:92px;height:92px;border-radius:50%;padding:0;font-size:22px}
+@media(min-aspect-ratio:11/10){#world{display:none;padding:10px 14px}#world.on{display:grid;grid-template-columns:172px minmax(0,1fr) 120px;grid-template-rows:auto minmax(0,1fr);gap:8px 14px;align-items:stretch}#world>*{width:auto}#wtop{grid-column:1/4}#wscreen{grid-area:2/2}#wpad{display:contents}#dpad{grid-area:2/1;align-self:center}#wa{grid-area:2/3;align-self:center;justify-self:center}#where{top:14px;left:14px}#talk{bottom:12px}}
+</style>
+<main id="world" class="screen">
+  <div id="wtop"><span id="wn"></span><button class="soft" id="wmenu">選單</button></div>
+  <div id="wscreen"><canvas id="wv" aria-label="島嶼地圖，點地面可以走過去"></canvas><div id="where"></div><div id="talk" role="dialog" aria-live="polite"></div></div>
+  <div id="wpad"><div id="dpad"><button id="d-up" data-d="up" aria-label="往上走"><svg viewBox="0 0 24 24"><path d="M12 4 22 19H2z" fill="#fff"/></svg></button><button id="d-left" data-d="left" aria-label="往左走"><svg viewBox="0 0 24 24"><path d="M4 12 19 2v20z" fill="#fff"/></svg></button><button id="d-right" data-d="right" aria-label="往右走"><svg viewBox="0 0 24 24"><path d="M20 12 5 2v20z" fill="#fff"/></svg></button><button id="d-down" data-d="down" aria-label="往下走"><svg viewBox="0 0 24 24"><path d="M12 20 2 5h20z" fill="#fff"/></svg></button></div><button class="big" id="wa">看看</button></div>
+</main>
+
+<style>
+#play,#world{background:var(--ver);box-shadow:inset 0 6px 0 #ffffff40,inset 0 -8px 0 var(--ver2)}
+#play{padding:10px 12px 14px;gap:8px;align-items:center}
+#screen{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;background:#1d2338;border:4px solid var(--ink);border-radius:12px 12px 12px 34px;padding:10px 10px 12px}
+#play>*{width:min(860px,100%)}
+#hud{display:flex;align-items:center;gap:8px}
+#hud .soft{padding:2px 10px;flex:none}
+#dots{flex:1;display:flex;gap:3px;justify-content:center}
+#dots i{flex:1;max-width:28px;height:14px;border-radius:7px;background:#fffdf5a6;box-shadow:inset 0 0 0 2px var(--ink)}
+#dots .ok{background:#ffd34d}#dots .no{background:#8d86a8}#dots .now{background:#fff;box-shadow:inset 0 0 0 4px var(--hot)}
+#score{background:var(--ink);color:#fff;border-radius:10px;padding:6px 10px;flex:none}
+#stage{flex:1;min-height:120px;position:relative;overflow:hidden;border:4px solid var(--ink);border-radius:4px}
+#sb,#sb .px{position:absolute;inset:0;width:100%;height:100%}#sb .px{object-fit:cover;object-position:70% 88%}
+.plat{position:absolute;width:min(50%,330px);height:20%;border-radius:50%;background:var(--pg);border:4px solid var(--pd);box-shadow:inset 0 0 0 5px var(--pl),inset 0 -12px 0 5px #0002}
+#p1{right:0;top:48%}#p2{left:-3%;bottom:-5%;width:min(60%,420px)}
+#mon,#bud{position:absolute;display:grid;place-items:center}
+#mon{right:0;width:min(50%,330px);top:3%;height:58%}#mon .px,#bud .px{object-position:50% 100%}#bud{left:min(17%,130px);width:min(36%,260px);bottom:3%;height:50%}
+#me{position:absolute;left:0;bottom:0;width:min(24%,170px);height:58%;display:grid;place-items:end center}#me .px{position:absolute;inset:0;width:100%;height:100%;object-position:50% 100%}
+#shout{position:absolute;left:6px;right:6px;bottom:6px;z-index:3;padding:8px 14px;font-size:clamp(18px,4.6vw,26px);display:none}#shout.on{display:block}
+#mon .px,#bud .px{position:absolute;inset:0;height:100%;width:100%;transform-origin:50% 90%}
+#mon .px{animation:enter .7s steps(10),bob 1.2s steps(2) .7s infinite}#bud .px{animation:bob 1.4s steps(2) infinite}
+@keyframes enter{from{transform:translateX(70%);filter:brightness(0)}}
+@keyframes bob{50%{transform:translateY(-4px) scaleY(1.02)}}
+#bud .px{scale:-1 1}#bud.hit .px{animation:lunge .45s ease-in-out}@keyframes lunge{50%{transform:translate(26%,-16%)}}
+#mon.joy .px{transform:translateY(-14%) scale(.5);animation:suck .5s ease-in}@keyframes suck{from{transform:none;filter:brightness(1)}to{transform:translateY(-14%) scale(.5);filter:brightness(1.6)}}
+#mon.joy::after{content:"";position:absolute;bottom:4%;width:min(80%,190px);max-height:100%;aspect-ratio:1;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 33% 28%,#fffffff2 0 8%,#b9f3ff59 30%,#ff9ed88c 100%);transform-origin:50% 100%;animation:wob .5s ease-in-out .4s 3}
+@keyframes wob{25%{transform:rotate(-11deg)}75%{transform:rotate(11deg)}}
+#mon.nah .px{animation:nah .25s 3}@keyframes nah{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.stat{position:absolute;width:min(48%,330px);background:var(--paper);border:4px solid var(--ink);padding:3px 12px 7px;line-height:1.3;z-index:1;box-shadow:0 4px 0 #26304f40}
+.stat p{display:flex;justify-content:space-between;gap:6px;align-items:baseline;white-space:nowrap;font-size:clamp(15px,3.4vw,20px)}
+.stat small{display:flex;align-items:center;gap:6px;font-size:14px}.stat .bar{flex:1}
+.stat em{font-style:normal;color:#fff;border-radius:5px;padding:0 6px;font-size:13px}
+#foe{left:6px;top:4%;border-radius:4px 4px 20px 4px}#own{right:6px;bottom:4%;border-radius:20px 4px 4px 4px;padding-left:18px}
+#hp{background:#35b257}#hp.zero{background:#e8483a}
+#ask{padding:8px 12px;display:grid;grid-template-columns:1fr 48px;gap:2px 10px;align-items:center;text-align:center}
+#q{font-size:clamp(24px,4.6vw,34px);line-height:1.5}
+.z{display:inline-flex;align-items:center;white-space:nowrap;line-height:1.35;vertical-align:middle}
+.z i{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal;font-size:.44em;line-height:1.04;width:1em;margin:0 .75em 0 .08em}
+.z b{font-weight:400;position:relative;display:block;width:1em;height:1.04em;text-align:center}
+.z u{position:absolute;left:.08em;right:.08em;top:.46em;height:.1em;background:currentColor}
+.z s{position:absolute;left:.62em;top:-.3em;text-decoration:none;font-size:1.5em;line-height:1}
+.z .dot{width:.24em;height:.24em;border-radius:50%;background:currentColor;margin-bottom:.06em}
+#pic{font-size:clamp(28px,6.4vw,44px);line-height:1.15;letter-spacing:.04em}#pic:empty{display:none}
+#pic svg{width:clamp(84px,15vh,124px);display:block;margin:auto}
+#say{grid-column:2;grid-row:1/3;background:var(--teal);border-radius:50%;width:48px;height:48px;padding:11px}
+#say svg{display:block;width:100%}
+#ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#ans button{min-height:70px;padding:6px 4px;font-size:clamp(20px,5.4vw,34px);line-height:1.15;transition:transform .15s;position:relative;overflow-wrap:break-word}
+#ans button.long{font-size:clamp(16px,3.6vw,25px)}
+#ans .aim{background:var(--sun)}
+.list #ans{grid-template-columns:1fr}.list #ans button{min-height:50px;padding:4px 34px;font-size:clamp(21px,5.6vw,27px)}.list #pad .dir svg{transform:rotate(90deg)}
+#ans .aim::before{content:"";position:absolute;left:12px;top:50%;margin-top:-10px;border:10px solid transparent;border-left:14px solid var(--hot);border-right:0}#play:not(.list) #ans .aim::before{left:50%;top:-4px;margin:0 0 0 -10px;border:10px solid transparent;border-top:12px solid var(--hot);border-bottom:0}
+#ans .right{background:#63d18a;box-shadow:inset 0 0 0 4px #fff}#ans .wrong{background:#c6cad8;color:#4d5470}
+#tip{position:relative;display:none;z-index:2;padding:8px 16px;font-size:clamp(18px,3.5vw,24px);place-content:center;text-align:center;line-height:1.35}
+#tip.on{display:grid}.done #ask{display:none}
+#pad{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;padding-bottom:4px}
+#pad button{height:58px;padding:0}#pad .dir{background:var(--ink);border-radius:12px;box-shadow:inset 0 -6px 0 #111833,inset 0 4px 0 #ffffff33}#pad .dir svg{width:30px;display:block;margin:auto}
+#ball .px{width:100%;height:100%}#ball{position:fixed;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;opacity:0;z-index:9}
+#pic.large{font-size:min(17vw,11vh,88px);line-height:1.1}
+#ans button.long{hyphens:none}
+@media(max-height:690px){#play{gap:5px;padding-block:5px 8px}#pic{font-size:26px}#ask{padding-block:4px}#pad button{height:50px}#ans button{min-height:58px}}
+@media(max-height:560px){#stage{min-height:84px}#ans button{min-height:48px}#pad button{height:44px}.stat{line-height:1.1}}
+@media(max-height:690px){#ask:has(.large){grid-template-columns:auto 1fr 48px}.large#pic{font-size:36px;grid-column:1;grid-row:1;max-width:120px}#ask:has(.large) #q{grid-column:2;grid-row:1;font-size:22px}#ask:has(.large) #say{grid-column:3;grid-row:1}}
+@media(max-height:560px){#play:has(#tip.on) #stage{display:none}#stage{min-height:64px}#play #ans button{min-height:46px}#screen{padding:4px;gap:3px;border-radius:8px}#pad{padding:0}#ask #q{font-size:20px}}
+@media(max-height:560px) and (min-aspect-ratio:11/10){#play #screen{display:grid;grid-template-columns:1.05fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:6px}#play #stage,#play:has(#tip.on) #stage{display:block;grid-area:1/1/3/2;min-height:0}#ask,#tip{grid-area:1/2;align-content:center;overflow:auto}#ans{grid-area:2/2}#play #ask:has(.large){grid-template-columns:1fr 48px}#play .large#pic{grid-column:1;grid-row:2;max-width:none;font-size:52px}#play #ask #q{grid-column:1!important;grid-row:1}#play #ask #say{grid-column:2!important;grid-row:1/3}#play #pic .none,#play #pic svg{width:84px}#mon,#bud{max-width:46%}.stat{width:58%}}
+</style>
+<main id="play" class="screen">
+  <div id="hud"><button class="soft" id="quit">離開</button><div id="dots"></div><div id="score" aria-live="polite">0 分</div><button class="soft" id="mute" aria-pressed="false">聲音開</button></div>
+  <div id="screen">
+  <div id="stage"><div id="sb" aria-hidden="true"></div><div class="plat" id="p1"></div><div class="plat" id="p2"></div>
+    <div class="stat" id="foe"><p><span id="mname"></span><span class="num" id="mlv"></span></p><small><em id="mty"></em><span class="bar"><i id="hp"></i></span></small></div>
+    <div id="mon"></div><div id="me"></div><div id="bud"></div><div id="shout" class="box"></div>
+    <div class="stat" id="own"><p><span id="bname"></span><span class="num" id="blv"></span></p><small>經驗<span class="bar"><i id="xp"></i></span></small></div></div>
+  <div id="ask" class="box"><div id="q" aria-live="polite"></div><div id="pic"></div>
+    <button id="say" aria-label="唸題目"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M19 5q5 7 0 14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div id="tip" role="status"></div>
+  <div id="ans"></div>
+  </div>
+  <div id="pad">
+    <button class="dir" id="left" aria-label="往左"><svg viewBox="0 0 24 24"><path d="M17 3 6 12l11 9z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button>
+    <button class="big" id="throw">丟泡泡</button>
+    <button class="dir" id="right" aria-label="往右"><svg viewBox="0 0 24 24"><path d="M7 3l11 9L7 21z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button>
+  </div>
+</main>
+<style>#note{position:fixed;left:16px;right:16px;bottom:96px;margin:auto;max-width:460px;background:var(--ink);color:#fff;border-radius:16px;padding:14px 18px;text-align:center;z-index:20;display:none}#note.on{display:block}</style>
+<div id="note" role="status"></div><div id="wipein" aria-hidden="true"></div>
+<div id="ball" aria-hidden="true"></div>
+
+<style>
+#end{align-items:center;justify-content:safe center;padding:16px;overflow:auto}
+#card{padding:22px;width:min(560px,100%);text-align:center;display:grid;gap:12px;justify-items:center}
+#pts{font-size:64px;line-height:1}#who2{display:flex;justify-content:center;align-items:end;width:100%}#who2 .px{height:clamp(110px,24vh,180px);flex:1}
+#medal .px{width:84px;height:84px;display:block}#btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+</style>
+<main id="end" class="screen"><div id="card"><h2 id="et"></h2><div id="who2"></div><div id="medal"></div><div id="pts" class="num"></div><p id="em"></p><div id="btns"></div></div></main>
+
+<style>
+/* ---------- 高清外觀 ---------- */
+:root{--ink:#2c2f55;--paper:#ffffff;--hot:#ff6a3d;--hot2:#d9401f;--sun:#ffd64f}
+body{--v1:#4f8df5;--v2:#2b56c4}body.abc,.abc{--v1:#ff7272;--v2:#d23a5c}
+.px{image-rendering:auto;object-fit:contain;-webkit-user-drag:none}
+.box,#tip,.soft,.stop,#who button,#card,#ans button{border:0;border-radius:18px;background:#fff;box-shadow:0 0 0 3px #ffffff,0 6px 18px #1d1f4a2e,inset 0 -3px 0 #2c2f5514}
+.soft{border-radius:999px;padding:6px 18px}.big{border:0;border-radius:999px;background:linear-gradient(#ff9a5c,#ff6a3d 55%,#ee4f26);box-shadow:0 5px 0 #c03a18,0 10px 20px #1d1f4a33,inset 0 2px 0 #ffffff80;text-shadow:0 1px 2px #8a200055}
+.big:active,.soft:active{transform:translateY(3px)}
+#home h1{color:#fff;-webkit-text-stroke:12px #2b4a9c;filter:drop-shadow(0 6px 10px #0f1a4a55)}
+#who button{border:0;background:linear-gradient(#eef5ff,#dbe8fb);box-shadow:none;border-radius:14px}#who button[aria-pressed=true]{background:linear-gradient(#fff0a8,#ffd04a);box-shadow:0 0 0 3px var(--hot)}
+#who .px{height:clamp(84px,15vh,140px)}
+#gates button{border:0;border-radius:22px;background:linear-gradient(var(--v1),var(--v2));box-shadow:0 6px 0 color-mix(in srgb,var(--v2),#000 25%),0 14px 26px #1d1f4a40,inset 0 2px 0 #ffffff70}
+#gates i{border:0;border-radius:14px;background:radial-gradient(circle at 50% 40%,#fff,#ffffff80 70%);height:clamp(110px,21vh,200px)}
+#gates button:not(.abc){--v1:#4f8df5;--v2:#2b56c4}
+#wipein{background:#1d1f4a}#wipein.go{animation:iris .8s ease-in-out}
+/* 地圖：滿版 */
+#world,#world.on{padding:0;background:#bfe6ff;box-shadow:none}#world.on{display:block}
+#wscreen{position:absolute;inset:0;border:0;border-radius:0;padding:0;background:none;width:100%!important;display:block}
+#wv{position:absolute;inset:0;border-radius:0;image-rendering:auto}
+#wtop{position:absolute;z-index:2;top:12px;left:14px;right:14px;width:auto!important;pointer-events:none}#wtop .soft{pointer-events:auto}#wn{background:linear-gradient(var(--v1),var(--v2));border-radius:999px;padding:4px 18px;font-size:19px;box-shadow:0 4px 12px #1d1f4a40}
+#where{left:14px;top:62px;border:0;border-radius:999px;padding:2px 16px;background:#ffffffe8;box-shadow:0 3px 10px #1d1f4a30}
+#wpad{position:absolute!important;z-index:2;left:18px;right:18px;bottom:20px;width:auto!important;pointer-events:none;display:flex!important;align-items:end;padding:0}#wpad>*{pointer-events:auto}.talking #wpad{visibility:hidden}
+#dpad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);background:#ffffff66;border-radius:50%;padding:7px;box-shadow:0 6px 20px #1d1f4a40}
+#dpad button,#d-down{background:#ffffffd9;color:#3f4a86;border-radius:16px!important;margin:3px;min-height:0;box-shadow:0 2px 6px #1d1f4a30!important}#dpad button:active,#dpad .down{background:#ffd64f}#dpad::before{display:none}
+#dpad svg path{fill:#4a56a0}
+#wa{width:92px;height:92px;box-shadow:0 0 0 6px #ffffff80,0 5px 0 6px #c03a1866,inset 0 3px 0 #ffffff90}
+#talk{left:0;right:0;margin:auto;width:min(720px,calc(100% - 28px));bottom:18px;border-radius:24px;padding:18px 20px;z-index:3}
+.picks button{border:0;border-radius:18px;background:linear-gradient(#f0f6ff,#d6e4fb);box-shadow:inset 0 0 0 3px #fff,0 3px 8px #1d1f4a30}.picks .px{scale:1.2}
+.evo .old{animation-timing-function:ease-in-out}.evo .new{animation-timing-function:ease-in-out}
+/* 對戰 */
+#play{padding:0 0 14px;gap:0;background:linear-gradient(var(--v1),var(--v2));box-shadow:none}
+#play>*{width:100%}#hud{position:absolute;z-index:5;top:10px;left:12px;right:12px;width:auto}#hud .soft{padding:4px 14px}#score{border-radius:999px;background:#2c2f55e0;padding:7px 14px}
+#dots i{height:10px;box-shadow:none;background:#ffffffa0}#dots .now{background:#ff6a3d;box-shadow:0 0 0 2px #fff}#dots .no{background:#6b6f96}
+#screen{background:none;border:0;border-radius:0;padding:0;gap:10px;align-items:center}#screen>*{width:min(860px,calc(100% - 24px))}
+#screen>#stage{width:100%;border:0;border-radius:0 0 30px 30px;box-shadow:0 8px 24px #1d1f4a50}
+#sb .px{object-position:50% 100%}
+.plat{border:0;height:17%;background:radial-gradient(ellipse at 50% 35%,var(--pl) 0,var(--pg) 55%,var(--pd) 100%);box-shadow:0 7px 0 color-mix(in srgb,var(--pd),#1a1438 35%),0 16px 22px #1d1f4a45}
+#p1{right:3%;top:58%;width:min(46%,340px)}#p2{left:-2%;bottom:-4%;width:min(58%,460px)}
+#mon{right:3%;width:min(46%,340px);top:19%;height:50%}#bud{left:min(19%,190px);width:min(35%,270px);height:44%;bottom:4%}#me{left:1%;height:52%;bottom:-1%}
+#mon .px{animation:enter .6s ease-out,bob 2.6s ease-in-out .6s infinite}#bud .px{animation:bob 3s ease-in-out infinite}#bud.hit .px{animation:lunge .45s ease-in-out}
+#mon.joy .px{transform:translateY(-14%) scale(.5);animation:suck .5s ease-in}#mon.nah .px{animation:nah .25s 3}
+.stat,#foe,#own{border:0;border-radius:16px;background:#fffffff0;box-shadow:0 5px 16px #1d1f4a45;padding:6px 14px 9px;width:min(47%,320px)}#foe{left:12px;top:64px}#own{right:12px;bottom:12px;padding-left:14px}
+.stat em{border-radius:999px;padding:1px 9px}.bar{height:11px;background:#dfe3f2;padding:0}.bar i{border-radius:6px;background:linear-gradient(#6fc4ff,#2f8cf0)}#hp{background:linear-gradient(#7fe08a,#2fae55)}
+#shout{border-radius:18px;left:12px;right:12px;bottom:12px;width:auto;text-align:center}
+#ans button{border-radius:18px}#ans .aim{background:linear-gradient(#fff0a8,#ffd04a);box-shadow:0 0 0 4px var(--hot),0 6px 16px #1d1f4a40}#ans .right{background:linear-gradient(#a8f0b4,#5fd07c);box-shadow:0 0 0 4px #fff}#ans .wrong{background:#cfd3e6}
+#play:not(.list) #ans .aim::before{top:-3px}
+#pad{padding:12px 12px 0;width:min(884px,100%)}#pad .dir{background:linear-gradient(#5a65a8,#3a4280);border-radius:20px;box-shadow:0 5px 0 #262c5c,inset 0 2px 0 #ffffff50}#pad .big{border-radius:20px}
+#say{background:linear-gradient(#3fc4b4,#138a80);box-shadow:0 3px 8px #1d1f4a40}
+#map h2{border:0;border-radius:999px;background:linear-gradient(var(--v1),var(--v2));box-shadow:0 4px 12px #1d1f4a40;padding:6px 22px}
+.stop:disabled{background:#e4e7f2}.stop.next{background:linear-gradient(#fff3b8,#ffd75a)}#pallist button{background:linear-gradient(#f4f8ff,#e2ebfa);border:0;border-radius:14px}#pallist [aria-pressed=true]{background:linear-gradient(#fff0a8,#ffd04a);box-shadow:0 0 0 3px var(--hot)}
+#card{border-radius:28px}
+@media(max-height:690px){#play .stat{padding:3px 12px 6px}#foe{top:58px}}
+@media(max-height:560px) and (min-aspect-ratio:11/10){#play{padding:0 0 8px}#play #screen>*{width:auto}#play #screen>#stage{border-radius:0 0 24px 0;width:auto}#play #screen{align-items:stretch;padding-right:12px;gap:8px 12px}#play #ask,#play #tip{margin-top:56px}#mon{top:26%;height:44%}#p1{top:61%}#pad{padding-top:8px}#dpad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}#me{width:26%}#wpad{bottom:12px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>
+{
+const $=i=>document.getElementById(i), rnd=n=>Math.floor(Math.random()*n);
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 原創怪獸：10 系 x 5 階段，越高的關卡體型越大、越厲害（0-4 星泡學堂，5-9 ABC 英語島）
+   c 主色 d 暗色 l 亮色 a 重點色 e 眼睛 ---------- */
+const MON=[
+ {t:'火',n:['火絨仔','焰毛狼','烈鬃狼','炎翼狼','熾日狼王'],c:'#e8603c',d:'#a8323a',l:'#ffe0b0',a:'#ffc23a',e:'#2f9e6b'},
+ {t:'水',n:['水滴仔','浪尾獸','怒潮獸','海翼龍','滄海龍王'],c:'#3f9be0',d:'#2560a8',l:'#d8f4ff',a:'#ff9a5a',e:'#d9483b'},
+ {t:'草',n:['芽角仔','葉角鹿','森角鹿','花翼鹿','古森鹿王'],c:'#b98a58',d:'#7d5638',l:'#fbe8c4',a:'#58b04a',e:'#7a3fa0'},
+ {t:'電',n:['電羽仔','雷羽鳥','疾雷鳥','雷暴鷹','天雷鷹王'],c:'#4a56a8',d:'#2c3270',l:'#e8ecff',a:'#ffd83a',e:'#e8483a'},
+ {t:'龍',n:['星蛋仔','星角龍','流星龍','銀河龍','宇宙龍王'],c:'#8a5fd0',d:'#56368f',l:'#ffe6f4',a:'#ff8ac0',e:'#ffb52e'},
+ {t:'岩',n:['小岩仔','岩甲獸','重甲獸','熔岩獸','山岳獸王'],c:'#a08a78',d:'#665548',l:'#dccab4',a:'#ff7a2a',e:'#3a9ad0'},
+ {t:'冰',n:['雪球仔','冰牙獸','霜牙虎','冰翼虎','極冰虎王'],c:'#d4ecfa',d:'#8ab0d8',l:'#ffffff',a:'#3f7fd0',e:'#2f6fd0'},
+ {t:'海',n:['小鰭仔','利鰭鯊','怒牙鯊','飛空鯊','深海鯊王'],c:'#2f8f9c',d:'#1b5566',l:'#eafaf4',a:'#ff5f6f',e:'#ffc93a'},
+ {t:'蟲',n:['小甲仔','雙角蟲','巨角蟲','飛甲蟲','黃金甲王'],c:'#6aa83a',d:'#3c6a26',l:'#e6f29a',a:'#f0a82a',e:'#e8483a'},
+ {t:'影',n:['小影仔','夜翼蝠','闇爪獸','月影獸','暗夜獸王'],c:'#5a4a86',d:'#332858',l:'#cdbcf0',a:'#ff5fa0',e:'#ffe03a'}];
+/* 第五階是傳說型態，換上特別的顏色 */
+const LEGEND=[{c:'#62407e',d:'#3c2658',l:'#ffd0a0',a:'#ffd83a',e:'#ff4a2a'},{c:'#2a4a9a',d:'#172a66',l:'#c8f0ff',a:'#ffd34d',e:'#ff5a4a'},{c:'#f4ecd8',d:'#b9a888',l:'#ffffff',a:'#3fae5a',e:'#c03a8a'},{c:'#4a4680',d:'#2e2b56',l:'#fff0b0',a:'#ffd83a',e:'#ff3a3a'},{c:'#3a3f9a',d:'#20235e',l:'#ffd6f0',a:'#ff6ab8',e:'#ffd83a'},{c:'#74606e',d:'#47384c',l:'#e0c0a8',a:'#ff6a1a',e:'#ffd03a'},{c:'#a8dcff',d:'#5a92d8',l:'#ffffff',a:'#2a4fc0',e:'#ff4a7a'},{c:'#2a3f7a',d:'#172450',l:'#f4f0d8',a:'#ffd34d',e:'#ff4a4a'},null,{c:'#54408c',d:'#34265e',l:'#e4c8ff',a:'#ff3a7a',e:'#ffe03a'}];
+const TYPEC=['#c03f1e','#2a6fb0','#3d7a22','#8a6200','#6a4bb8','#75503d','#3b78a8','#1c7280','#55751c','#5a4090'];
+const INK='#2a2348';
+/* 畫筆：q 有外框、p 沒外框、ball 三色立體球 */
+let DEF={};
+const lerp=(h,t,a)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*(1-a)+parseInt(t.substr(i,2),16)*a).toString(16).padStart(2,'0')).join('');
+const hex=f=>/^#[0-9a-f]{6}$/i.test(f)?f:/^#[0-9a-f]{3}$/i.test(f)?'#'+[...f.slice(1)].map(c=>c+c).join(''):'';
+/* 由上而下的漸層、左上打光的立體漸層、同色系的外框 */
+const grad=f=>{const h=hex(f);if(!h||h==INK)return f;const n='g'+h.slice(1);DEF[n]=`<linearGradient id="${n}" x1=".2" y1="0" x2=".5" y2="1"><stop stop-color="${lerp(h,'#ffffff',.3)}"/><stop offset=".45" stop-color="${h}"/><stop offset="1" stop-color="${lerp(h,'#2a1a5a',.26)}"/></linearGradient>`;return`url(#${n})`};
+const orb=(c,d)=>{const n='b'+c.slice(1)+d.slice(1);DEF[n]=`<radialGradient id="${n}" cx=".36" cy=".26" r=".85"><stop stop-color="${lerp(c,'#ffffff',.38)}"/><stop offset=".42" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient>`;return`url(#${n})`};
+const edge=f=>{const h=hex(f);return h?lerp(h,'#1c1440',.66):INK};
+const q=(d,f,w=3)=>`<path d="${d}" fill="${grad(f)}" stroke="${edge(f)}" stroke-width="${w*.85}" stroke-linejoin="round" stroke-linecap="round"/>`,p=(d,f)=>`<path d="${d}" fill="${f}"/>`,ln=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const el=(x,y,a,b,f,w=0,r=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${w?grad(f):f}" ${w?`stroke="${edge(f)}" stroke-width="${w*.85}"`:''} ${r?`transform="rotate(${r} ${x} ${y})"`:''}/>`;
+const ball=(x,y,a,b,c,d,r=0)=>`<g ${r?`transform="rotate(${r} ${x} ${y})"`:''}><ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${orb(c,hex(d)||c)}" stroke="${edge(c)}" stroke-width="2.6"/>${el(x-a*.32,y-b*.52,a*.26,b*.13,'#ffffff80')}</g>`;
+/* 多個形狀合成一個身體：先畫外框，再一起上色，中間就沒有接縫 */
+const uni=(c,d,...L)=>L.map(v=>Array.isArray(v)?`<ellipse cx="${v[0]}" cy="${v[1]}" rx="${v[2]}" ry="${v[3]}" fill="none" stroke="${edge(c)}" stroke-width="5.4"/>`:`<path d="${v}" fill="none" stroke="${edge(c)}" stroke-width="5.4" stroke-linejoin="round"/>`).join('')+L.map(v=>Array.isArray(v)?`<ellipse cx="${v[0]}" cy="${v[1]}" rx="${v[2]}" ry="${v[3]}" fill="${v[4]||orb(c,d)}"/>`:`<path d="${v}" fill="${skin2(c,d)}"/>`).join('');
+const skin2=(c,d)=>{const n='f'+c.slice(1)+d.slice(1);DEF[n]=`<linearGradient id="${n}" x2="0" y2="1"><stop stop-color="${c}"/><stop offset="1" stop-color="${lerp(c,d,.55)}"/></linearGradient>`;return`url(#${n})`};
+const at=(x,y,s,g,fx=1,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s*fx} ${s})">${g}</g>`;
+/* 眼睛：前兩階圓滾滾，之後變銳利（都朝左） */
+const eye=(x,y,r,s,e)=>s<3?el(x,y,r*.8,r*1.08,INK)+el(x,y+r*.42,r*.5,r*.42,e)+el(x-r*.22,y-r*.42,r*.36,r*.4,'#fff'):q(`M${x-r*1.15} ${y+r*.1}L${x+r*1.1} ${y-r*.95}Q${x+r*1.2} ${y+r*.5} ${x} ${y+r*.75}Q${x-r*.9} ${y+r*.75} ${x-r*1.15} ${y+r*.1}z`,'#fff',2.5)+el(x-r*.15,y+r*.05,r*.42,r*.55,e)+el(x-r*.2,y+r*.05,r*.2,r*.42,INK)+ln(`M${x-r*1.4} ${y-r*.1}L${x+r*1.3} ${y-r*1.2}`,INK,2.6);
+const flame=(x,y,s,r=0,a='#ffc23a',b='#f0602e')=>at(x,y,s,q('M0 0Q-20-10-14-32-8-26-6-24-8-44 6-60 6-44 14-38 18-32 16-24 22-26 22-32 30-10 10 0z',b)+p('M2-3Q-9-10-5-22 0-18 1-16 1-28 7-36 8-26 11-20 14-8 6-3z',a),1,r);
+const leaf=(x,y,s,r,c,d)=>at(x,y,s,q('M0 0Q-18-18 0-46 18-18 0 0z',c)+ln('M0-2V-34',d,2.5),1,r);
+const batwing=(c,m)=>q('M0 0Q2-40 18-62L92-92Q80-66 88-42 70-48 64-22 48-32 40-6 22-14 0 0z',m)+q('M0 0Q0-42 16-66L94-96 22-54Q10-30 8 0z',c)+ln('M20-56 64-24M20-54 40-8M22-58 86-44',INK,2.5);
+const birdwing=(c,a)=>q('M0 0Q-4-52 40-84 66-100 92-98 82-84 74-78 90-78 92-72 78-60 68-56 82-54 82-48 66-36 54-34 64-30 62-24 34-6 0 0z',a)+q('M0 0Q-4-48 38-76 56-88 72-88 58-72 50-66 62-64 60-58 48-48 40-46 48-42 44-36 26-10 0 0z',c);
+const claw=(x,y,s=1)=>q(`M${x} ${y}l${-4*s} ${7*s} ${8*s}${-2*s}z`,'#fff',2);
+const ring=c=>[...Array(12)].map((_,i)=>`<path transform="rotate(${i*30} 100 92)" d="M95 10l5-${i%3?8:16} 5 ${i%3?8:16}z" fill="${c}" stroke="${INK}" stroke-width="2.5"/>`).join('')+`<circle cx="100" cy="92" r="80" fill="none" stroke="${INK}" stroke-width="10"/><circle cx="100" cy="92" r="80" fill="none" stroke="${c}" stroke-width="5"/>`;
+/* 四足獸：狼、鹿、虎、岩甲獸 */
+function quad(k,s){const {c,d,l,a,e}=s>4&&LEGEND[k]||MON[k],i=s-1,R=[35,31,28,28,29][i],hx=[72,66,60,56,54][i],hy=[108,92,78,72,70][i],bx=[114,116,118,118,120][i],by=[142,134,124,120,118][i],rx=[27,35,43,49,53][i],ry=[21,24,28,31,34][i],w=[11,12,13,15,17][i],G=184;let o='';
+ const z=w/2,legD=(x,y)=>{const m=(y+G)/2;return `M${x-w} ${y}Q${x-w*1.05} ${m-4} ${x-z} ${m+4}L${x-z*.8} ${G-11}Q${x-w*1.15} ${G-9} ${x-w*1.15} ${G}H${x+z+1}Q${x+z+3} ${G-8} ${x+z*.8} ${G-13}L${x+z*1.1} ${m+2}Q${x+w*1.1} ${m-8} ${x+w*.9} ${y}z`},paw=x=>q(`M${x-z*.8} ${G-13}Q${x-w*1.15} ${G-10} ${x-w*1.15} ${G}H${x+z+1}Q${x+z+3} ${G-8} ${x+z*.8} ${G-13}z`,k==0?(s>4?a:'#6a3040'):k==2?d:k==5?l:a)+(s>2&&k!=2?claw(x-w*.8,G-5,.8)+claw(x-w*.2,G-4,.8):'');
+ if(s>3){const W=k==5?[-10,8]:0;if(k==5)o+=flame(bx-14,by-ry+6,1+.2*i,-8)+flame(bx+18,by-ry+8,.9+.2*i,14);else o+=at(bx+4,by-ry*.5,s==5?1.02:.88,k==0?birdwing('#ff9a3a','#ffd35a'):k==2?[70,44,18,-8].map((r,j)=>leaf(0,0,1.9-.22*j,r,j%2?'#f59ac0':'#7cc860',d)).join(''):birdwing(l,'#9fd0f5'),1,-14)}
+ const tx=bx+rx*.82,ty=by-ry*.35;
+ if(k==0)o+=flame(tx,ty+6,.7+.22*i,48)+(s>2?flame(tx-2,ty+8,.5+.18*i,78):'');
+ if(k==2)o+=ball(tx+4,ty,8+i*2,7+i*2,l,'#e0c090')+(s>2?leaf(tx+4,ty,.8+.1*i,60,a,'#2f7a34'):'');
+ if(k==6)o+=ln(`M${tx-6} ${ty+4}Q${tx+30} ${ty+6} ${tx+26} ${ty-24-i*5}`,INK,13+i*2)+ln(`M${tx-6} ${ty+4}Q${tx+30} ${ty+6} ${tx+26} ${ty-24-i*5}`,c,7+i*2)+q(`M${tx+18} ${ty-22-i*5}l8-${20+i*3} 9 ${19+i*3}q-8 8-17 1z`,'#7cc6f5');
+ if(k==5)o+=q(`M${tx-8} ${ty-6}Q${tx+22} ${ty} ${tx+30} ${ty+30}Q${tx+6} ${ty+26} ${tx-14} ${ty+20}z`,d)+(s>1?ball(tx+28,ty+26,9+i*2.5,9+i*2.5,l,c)+(s>2?[-40,20,80].map(r=>at(tx+28,ty+26,1,q(`M-5-${8+i*2}l5-${8+i} 5 ${8+i}z`,'#fff',2),1,r)).join(''):''):'');
+ for(const u of[-.28,.42])o+=q(legD(bx+rx*u,by),lerp(d,c,.25));
+ o+=uni(c,d,`M${hx} ${hy+R*.55}L${hx+R*.95} ${hy-R*.3}L${bx+rx*.2} ${by-ry*.88}L${bx-rx*.72} ${by+ry*.6}z`,legD(bx-rx*.6,by+2),legD(bx+rx*.68,by+2),[bx,by,rx,ry])+(s>2?`<ellipse cx="${bx+rx*.6}" cy="${by+ry*.3}" rx="${rx*.34}" ry="${ry*.72}" fill="${orb(c,lerp(c,d,.6))}"/>`+ln(`M${bx+rx*.32} ${by-ry*.1}q-6 ${ry*.5} 4 ${ry*.95}`,edge(c)+'88',2.4):'')+paw(bx-rx*.6)+paw(bx+rx*.68)+el(bx-rx*.3,by+ry*.62,rx*.5,ry*.24,l);
+ if(k==6&&s>1)o+=[-.1,.25,.6].map(t=>ln(`M${bx+rx*t} ${by-ry*.86}q-6 ${ry*.4}-1 ${ry*.8}`,a,4+i*.4)).join('');
+ if(k==2)o+=[[-.05,-.5],[.3,-.55],[.12,-.2],[.5,-.25]].map(t=>el(bx+rx*t[0],by+ry*t[1],3+i*.3,2.6+i*.3,l)).join('');
+ if(k==5){const n=s;for(let j=0;j<=n;j++){const u=-.5+j*(1.15/n),h=[9,14,20,24,30][i];o+=q(`M${bx+rx*u-9} ${by-ry*Math.sqrt(1-u*u)+7}l7-${h} 12 ${h-2}q-8 6-19 2z`,s>3?a:l)}o+=ln(`M${bx-rx*.4} ${by-ry*.1}l12 8 14-9 12 9 12-6`,s>3?'#ffb03a':d,4)}
+ /* 頸毛 */
+ if(k==0)o+=[[20,.62],[52,.72],[88,.7],[124,.6]].slice(0,s>1?4:2).map(([r,z])=>flame(hx+R*.35,hy+R*.2,z*(.6+.2*i),r)).join('');
+ if(k==6&&s>1)o+=[30,60,95,130].map(r=>at(hx+R*.3,hy+R*.2,.7+.13*i,q('M-10 0L0-46 10 0z',l),1,r)).join('');
+ if(k==2)o+=q(`M${hx+R*.1} ${hy+R*.7}q${R*.2} ${R*.9} ${R*.75} ${R*.8}q0-${R*.6} ${R*.2}-${R*1.1}z`,l)+(s>2?leaf(hx+R*.7,hy+R*1.6,.7+.1*i,150,a,'#2f7a34'):'');
+ /* 耳、角（後） */
+ const ear=(x,y,r,h,f)=>at(x,y,1,q(`M${-R*.3} 4L0-${h} ${R*.3} 4z`,f)+p(`M${-R*.14} 0L0-${h*.62} ${R*.14} 0z`,'#ffb0a0'),1,r);
+ if(k==0)o+=ear(hx-R*.1,hy-R*.7,-10,R*.95,d)+ear(hx+R*.55,hy-R*.6,24,R*1.1,c);
+ if(k==6)o+=ball(hx-R*.35,hy-R*.75,R*.27,R*.27,c,d)+ball(hx+R*.65,hy-R*.62,R*.3,R*.3,c,d);
+ if(k==2){o+=ear(hx+R*.85,hy-R*.2,76,R*.9,c);const H=[14,30,44,54,64][i],an=(x,f)=>at(x,hy-R*.75,1,ln(`M0 4Q${6}-${H*.5} ${H*.32}-${H}${s>1?`M4-${H*.42}l-${H*.3}-${H*.3}`:''}${s>2?`M${H*.18}-${H*.68}l${H*.42}-${H*.2}M${H*.24}-${H*.8}l-${H*.3}-${H*.26}`:''}`,INK,10)+ln(`M0 4Q${6}-${H*.5} ${H*.32}-${H}${s>1?`M4-${H*.42}l-${H*.3}-${H*.3}`:''}${s>2?`M${H*.18}-${H*.68}l${H*.42}-${H*.2}M${H*.24}-${H*.8}l-${H*.3}-${H*.26}`:''}`,s>4?'#ffd34d':'#8a5f36',5)+leaf(H*.32,-H+3,.35+.1*i,14,a,'#2f7a34')+(s>1?leaf(4-H*.3,-H*.7,.3+.09*i,-38,'#7cc860','#2f7a34'):'')+(s>2?leaf(H*.6,-H*.86,.3+.09*i,55,a,'#2f7a34'):''),f);o+=an(hx-R*.15,-1)+an(hx+R*.45,1)}
+ /* 頭 */
+ o+=ball(hx,hy,R,R*.9,c,d)+ball(hx-R*.62,hy+R*.36,R*.5,R*.36,k==5?c:l,k==5?d:'#e0c8a8')+q(`M${hx-R*1.12} ${hy+R*.2}q${R*.16}-${R*.16} ${R*.3} 0q-${R*.12} ${R*.18}-${R*.3} 0z`,INK,1);
+ if(s>2)o+=q(`M${hx-R*.98} ${hy+R*.55}Q${hx-R*.5} ${hy+R*.62} ${hx-R*.1} ${hy+R*.42}Q${hx-R*.3} ${hy+R*.98} ${hx-R*.85} ${hy+R*.86}z`,'#c2384a',2.5)+q(`M${hx-R*.86} ${hy+R*.56}l3 ${R*(k==6?.46:.26)} 4-${R*(k==6?.42:.22)}zM${hx-R*.36} ${hy+R*.52}l1 ${R*.24} 5-${R*.24}z`,'#fff',1.5);else o+=ln(`M${hx-R*.95} ${hy+R*.52}q${R*.3} ${R*.22} ${R*.6} 0`,INK,2.5);
+ o+=eye(hx-R*.52,hy-R*.12,R*.25,s,e)+eye(hx+R*.18,hy-R*.12,R*.33,s,e)+(s<3?el(hx+R*.48,hy+R*.3,R*.17,R*.11,'#ff8a80'):'');
+ if(k==6&&s>1)o+=p(`M${hx-R*.2} ${hy-R*.88}l4 ${R*.4} 5-${R*.4}zM${hx+R*.12} ${hy-R*.84}l3 ${R*.34} 6-${R*.3}zM${hx+R*.98} ${hy-R*.1}l-${R*.36} 3 ${R*.34} 6z`,a);
+ if(k==5)o+=q(`M${hx-R*.85} ${hy+R*.1}l-${R*.25}-${[10,20,30,38,46][i]} ${R*.55} ${[8,14,24,32,38][i]}z`,'#fff4e0')+(s>2?q(`M${hx+R*.3} ${hy-R*.75}l${R*.5}-${R*.8} ${R*.2} ${R*1.05}z`,'#fff4e0'):'');
+ if(k==0&&s>1)o+=flame(hx+R*.05,hy-R*.62,.34+.1*i,-6);
+ if(k==0&&s==5||k==6&&s>3)o+=q(`M${hx-R*.35} ${hy-R*.62}l4-${R*.9} ${R*.3} ${R*.8}z`,k==0?'#ffd34d':'#7cc6f5');
+ return o}
+/* 直立龍：星龍；海龍用同一副骨架加鰭 */
+function drake(k,s){const {c,d,l,a,e}=s>4&&LEGEND[k]||MON[k],i=s-1,w=k==1,G=184,R=[37,31,27,26,26][i],hx=[86,80,72,66,62][i],hy=[104,82,66,58,54][i],bx=[102,104,106,108,110][i],by=[148,140,130,126,124][i],rx=[24,28,33,38,42][i],ry=[26,34,42,46,50][i];let o='';
+ if(s>3){const g=w?q('M0 0Q10-46 78-88 74-66 86-58 70-50 72-34 54-34 48-16 24-20 0 0z','#8fe0f0')+ln('M8-10 72-80M12-10 76-56M16-8 64-34',d,4):batwing(c,a);o+=at(bx+10,by-ry*.5,s==5?1.1:.92,g)+at(bx-12,by-ry*.6,s==5?.95:.78,g,-1)}
+ const T=[24,38,52,60,64][i],tailD=`M${bx+rx*.3} ${by+ry*.2}Q${bx+T} ${by+ry*.9} ${bx+T+10} ${by-ry*.1+10}Q${bx+T+22} ${by+ry*1.1} ${bx+rx*.2} ${G-4}z`;o+=''+(w?q(`M${bx+T+8} ${by+6}Q${bx+T-14} ${by-20} ${bx+T+2} ${by-34-i*2}Q${bx+T+10} ${by-18} ${bx+T+28} ${by-24-i*2}Q${bx+T+32} ${by-2} ${bx+T+8} ${by+6}z`,a):at(bx+T+9,by-2,.5+.13*i,q('M0-26 7-8 26-7 11 5 17 24 0 13-17 24-11 5-26-7-7-8z','#ffd83a')));
+ if(s>2)for(let j=0;j<4;j++)o+=q(`M${bx+rx*(.55+j*.12)} ${by-ry*(.75-j*.35)}l${14+i*3}-${6} -${5} ${17}z`,a);
+ o+=q(`M${bx-2} ${by+ry*.4}h${rx*.9}L${bx+rx*.8} ${G}H${bx-2}z`,d);
+ o+=uni(c,d,tailD,`M${hx-R*.1} ${hy+R*.5}L${hx+R*.75} ${hy}Q${bx+rx*.7} ${by-ry*.9} ${bx+rx*.75} ${by-ry*.4}L${bx-rx*.75} ${by-ry*.2}z`,[bx,by,rx,ry])+q(`M${bx-rx*.82} ${by-ry*.5}Q${bx-rx*.1} ${by-ry*.8} ${bx+rx*.1} ${by}Q${bx+rx*.1} ${by+ry*.8} ${bx-rx*.35} ${by+ry*.9}Q${bx-rx*1.1} ${by+ry*.4} ${bx-rx*.82} ${by-ry*.5}z`,l,2)+[-.2,.15,.5].map(t=>ln(`M${bx-rx*.85} ${by+ry*t}q${rx*.5} 6 ${rx*.88} 0`,w?'#8cc4e4':'#e0a8d0',2.5)).join('');
+ const L=[13,16,20,23,26][i];o+=ball(bx+rx*.35,by+ry*.55,L*.85,L,c,d)+q(`M${bx-L*.4} ${G-10}h${L*1.4}q4 10 0 10H${bx-L*.9}q-2-8 ${L*.5}-10z`,c)+(s>1?claw(bx-L*.75,G-5)+claw(bx-L*.25,G-4):'');
+ const A=[10,17,24,28,31][i];o+=q(`M${bx-rx*.2} ${by-ry*.45}Q${bx-rx*.3} ${by} ${bx-rx*.6-A*.6} ${by+A*.1}q-6 5 2 11Q${bx+rx*.3} ${by+A*.55} ${bx+rx*.35} ${by-ry*.3}z`,c)+(s>1?claw(bx-rx*.6-A*.6,by+A*.15+4,.9)+claw(bx-rx*.6-A*.6+7,by+A*.15+8,.9):'');
+ if(w&&s>1)o+=q(`M${bx+rx*.05} ${by-ry*.2}q${14+i*4} 2 ${20+i*5} ${18+i*3}q-${14+i*2} 2-${22+i*3}-6z`,a);
+ /* 頭 */
+ const H=[10,22,32,42,50][i],horn=(x,r,f)=>at(x,hy-R*.62,1,q(`M-6 4Q-2-${H*.6} ${H*.45}-${H} ${H*.3}-${H*.4} 8 5z`,f),1,r);
+ if(w){o+=q(`M${hx+R*.5} ${hy-R*.5}Q${hx+R*1.5} ${hy-R*(1+.14*i)} ${hx+R*(1.5+.14*i)} ${hy-R*.4}L${hx+R*1.2} ${hy-R*.1} ${hx+R*(1.4+.12*i)} ${hy+R*.35}Q${hx+R} ${hy+R*.5} ${hx+R*.6} ${hy+R*.3}z`,a)+q(`M${hx-R*.4} ${hy-R*.7}Q${hx-R*.1} ${hy-R*(1.3+.2*i)} ${hx+R*(.8+.1*i)} ${hy-R*(1.2+.2*i)}Q${hx+R*.5} ${hy-R*.9} ${hx+R*.6} ${hy-R*.5}z`,a)}
+ else o+=horn(hx+R*.05,-20,'#e8c23a')+horn(hx+R*.5,6,'#ffd83a')+(s>3?horn(hx+R*.75,38,'#ffd83a'):'');
+ o+=ball(hx,hy,R,R*.88,c,d)+(s>1?ball(hx-R*.72,hy+R*.32,R*.62,R*.4,c,d):'')+el(hx-R*(s>1?1.12:.8),hy+R*.18,2.4,2,INK);
+ if(s>2)o+=q(`M${hx-R*1.25} ${hy+R*.46}Q${hx-R*.6} ${hy+R*.6} ${hx} ${hy+R*.38}Q${hx-R*.3} ${hy+R*1.05} ${hx-R*1.05} ${hy+R*.9}z`,'#c2384a',2.5)+q(`M${hx-R*1.1} ${hy+R*.5}l3 ${R*.28} 4-${R*.25}zM${hx-R*.5} ${hy+R*.52}l2 ${R*.26} 5-${R*.26}z`,'#fff',1.5);else o+=ln(`M${hx-R*.85} ${hy+R*.45}q${R*.35} ${R*.24} ${R*.7} 0`,INK,2.5);
+ o+=eye(hx-R*.5,hy-R*.14,R*.25,s,e)+eye(hx+R*.14,hy-R*.14,R*.33,s,e)+(s<3?el(hx+R*.5,hy+R*.26,R*.17,R*.11,'#ff8a80'):'');
+ if(k==4&&s==1)o+=q(`M${bx-28} ${G-24}l9-11 8 9 10-10 9 10 9-9 11 11q6 25-27 25t-29-25z`,'#fff4d8')+el(bx-12,G-11,4,3,a)+el(bx+12,G-13,5,4,a);
+ return o}
+/* 鳥：雷羽 */
+function bird(k,s){const {c,d,l,a,e}=s>4&&LEGEND[k]||MON[k],i=s-1,G=182,R=[34,27,24,24,25][i],hx=[88,82,76,72,70][i],hy=[104,84,72,66,62][i],bx=[104,106,106,108,108][i],by=[142,132,122,118,116][i],rx=[28,31,34,38,41][i],ry=[27,34,39,43,46][i],z=[.3,.62,.92,1.12,1.25][i];let o='';
+ const bolt=(x,y,v,r)=>at(x,y,v,q('M0 0L14-26 4-24 16-54-12-20-2-22z','#ffd83a'),1,r);
+ o+=[110,132,154].slice(0,s>1?3:1).map(r=>at(bx+rx*.5,by+ry*.4,.6+.18*i,q('M-9 0L-6-46 2-38 10-54 9 0z',r==132?a:c),1,r)).join('');
+ if(s>1)o+=at(bx+4,by-ry*.4,z,birdwing(c,a),1,s>2?0:26)+at(bx-14,by-ry*.4,z*.86,birdwing(d,a),-1,s>2?0:-26);
+ for(const x of[bx-10,bx+12])o+=ln(`M${x} ${by+ry*.7}V${G-5}`,INK,9)+ln(`M${x} ${by+ry*.7}V${G-5}`,'#f0a030',5)+q(`M${x-12-i} ${G}l9-9h9l6 9z`,'#f0a030',2.5)+(s>2?claw(x-10-i,G-6)+claw(x-3,G-5):'');
+ o+=ball(bx,by,rx,ry,c,d,8)+q(`M${bx-rx*.85} ${by-ry*.35}Q${bx-rx*.1} ${by-ry*.7} ${bx+rx*.25} ${by-ry*.1}Q${bx+rx*.1} ${by+ry*.9} ${bx-rx*.3} ${by+ry*.86}Q${bx-rx*1.05} ${by+ry*.4} ${bx-rx*.85} ${by-ry*.35}z`,l,2)+ln(`M${bx-rx*.6} ${by}l8 7 8-7 8 7M${bx-rx*.5} ${by+ry*.4}l8 7 8-7`,'#a8b0e0',2.5);
+ if(s==1)o+=ball(bx+rx*.65,by-2,11,17,c,d,-18);
+ o+=bolt(hx+R*.25,hy-R*.55,.42+.13*i,24)+(s>1?bolt(hx+R*.6,hy-R*.4,.36+.12*i,58):'')+(s>3?bolt(hx-R*.1,hy-R*.7,.7,-4):'');
+ o+=ball(hx,hy,R,R*.92,c,d)+(s>1?q(`M${hx-R*.95} ${hy-R*.1}Q${hx-R*.1} ${hy-R*.75} ${hx+R*.95} ${hy-R*.3}L${hx+R*.5} ${hy+R*.1}Q${hx} ${hy+R*.4} ${hx-R*.8} ${hy+R*.25}z`,a,2):'')+q(`M${hx-R*.7} ${hy+R*.02}Q${hx-R*(1.35+.12*i)} ${hy} ${hx-R*(1.4+.12*i)} ${hy+R*(.4+.1*i)}Q${hx-R} ${hy+R*.42} ${hx-R*.55} ${hy+R*.52}z`,'#f0a030')+(s>2?q(`M${hx-R*1.1} ${hy+R*.48}l${R*.6} ${R*.4} ${R*.1}-${R*.42}z`,'#c2701e',2):'');
+ o+=eye(hx-R*.42,hy-R*.12,R*.25,s,e)+eye(hx+R*.2,hy-R*.12,R*.33,s,e)+(s<3?el(hx+R*.5,hy+R*.32,R*.17,R*.12,'#ff8a80'):'');
+ if(s>3)o+=bolt(34,150,.8,-10)+bolt(170,156,.8,14);return o}
+/* 鯊 */
+function shark(k,s){const {c,d,l,a,e}=s>4&&LEGEND[k]||MON[k],i=s-1,x=100,y=[142,128,116,108,104][i],rx=[42,54,64,70,74][i],ry=[32,34,38,41,44][i],F=[22,36,48,56,64][i];let o='';
+ const fin=(X,Y,v,r,fx=1)=>at(X,Y,v,q('M-14 2Q-6-34 22-52 20-22 24 4z',c)+p('M4 2Q6-26 20-44 18-18 22 2z',d),fx,r);
+ if(s>3){const g=q('M0 0Q20-60 88-86 78-60 84-40 66-40 60-18 40-24 28-2 14-8 0 0z','#7fd8d0')+ln('M8-8 80-78M14-6 76-42M20-4 56-20',d,4);o+=at(x+16,y-ry*.4,s==5?1.02:.86,g)+at(x-2,y-ry*.6,s==5?.8:.66,g,-1)}
+ o+=q(`M${x+rx*.75} ${y-6}Q${x+rx*1.05} ${y-10} ${x+rx*.98} ${y-F}Q${x+rx*1.35} ${y-F*.6} ${x+rx*1.18} ${y+2}Q${x+rx*1.3} ${y+F*.45} ${x+rx*.96} ${y+F*.62}Q${x+rx*1} ${y+12} ${x+rx*.72} ${y+12}z`,c)+fin(x+6,y-ry*.72,[.6,.85,1.1,1.25,1.4][i],0);
+ if(s>2)o+=fin(x+rx*.62,y-ry*.45,.5+.08*i,16);
+ o+=`<g transform="rotate(${s>2?-5:0} ${x} ${y})">${q(`M${x-rx} ${y+2}Q${x-rx*.95} ${y-ry} ${x} ${y-ry}Q${x+rx*.7} ${y-ry*.8} ${x+rx*.95} ${y}Q${x+rx*.5} ${y+ry} ${x-rx*.1} ${y+ry}Q${x-rx*.9} ${y+ry} ${x-rx} ${y+2}z`,c)}${p(`M${x-rx*.3} ${y+ry*.45}Q${x+rx*.4} ${y+ry*.3} ${x+rx*.88} ${y}Q${x+rx*.5} ${y+ry*.92} ${x-rx*.1} ${y+ry*.94}z`,d)}${p(`M${x-rx*.94} ${y+ry*.3}Q${x-rx*.2} ${y+ry*.42} ${x+rx*.45} ${y+ry*.5}Q${x} ${y+ry*.95} ${x-rx*.2} ${y+ry*.94}Q${x-rx*.85} ${y+ry*.9} ${x-rx*.94} ${y+ry*.3}z`,l)}${el(x-rx*.2,y-ry*.7,rx*.3,ry*.1,'#ffffff70')}
+ ${s>1?q(`M${x-rx*.9} ${y+ry*.28}Q${x-rx*.4} ${y+ry*.42} ${x-rx*.05} ${y+ry*.14}Q${x-rx*.2} ${y+ry*(.7+.05*i)} ${x-rx*.72} ${y+ry*.72}z`,'#c2384a',2.5)+[0,1,2,3].map(j=>q(`M${x-rx*(.84-j*.18)} ${y+ry*.33}l4 ${6+i*2} 5-${6+i*1.6}z`,'#fff',1.5)).join('')+(s>2?[0,1].map(j=>q(`M${x-rx*(.62-j*.18)} ${y+ry*.7}l4-${5+i*1.5} 5 ${5+i*1.2}z`,'#fff',1.5)).join(''):''):ln(`M${x-rx*.8} ${y+ry*.3}q${rx*.25} ${ry*.28} ${rx*.5} 0`,INK,2.5)}
+ ${eye(x-rx*.72,y-ry*.12,ry*.2,s,e)}${eye(x-rx*.26,y-ry*.2,ry*.28,s,e)}${ln(`M${x+rx*.12} ${y-8}q-7 9 0 18M${x+rx*.24} ${y-8}q-7 9 0 18`,INK,3)}${s>2?p(`M${x-rx*.05} ${y-ry*.86}l8 16 7-15zM${x+rx*.2} ${y-ry*.82}l8 16 7-13zM${x+rx*.45} ${y-ry*.66}l6 13 8-9z`,a):''}</g>`;
+ o+=at(x+4,y+ry*.62,[.55,.75,.95,1.1,1.2][i],q('M-8 0Q18 6 40 38 10 40-16 14z',c)+p('M0 6Q18 12 34 34 14 34-6 14z',d))+(s>1?at(x-rx*.42,y+ry*.8,.4+.12*i,q('M8 0Q-4 20-28 30-24 8-10-4z',d)):'');
+ o+=[[52,176,5],[70,182,3.5],[150,180,5],[136,184,3]].map(b=>el(b[0],b[1],b[2],b[2],'#c8f4ff',2)).join('');return o}
+/* 甲蟲 */
+function bug(k,s){const {c,d,l,a,e}=s>4&&LEGEND[k]||MON[k],i=s-1,G=184,g=s==5,C=g?'#ffd03a':c,D=g?'#b8761a':d,x=104,y=[146,134,124,118,116][i],rx=[34,38,42,46,50][i],ry=[28,36,42,46,50][i],hx=x-rx*.62,hy=y-ry*.5,R=[27,24,24,25,26][i];let o='';
+ if(s>3)o+=[[1,8],[1,42],[-1,8],[-1,42]].map(([f,r])=>at(x+(f>0?14:-8),y-ry*.5,s==5?1.05:.92,q('M0 0Q10-60 48-88 76-88 70-56 44-10 0 0z','#d4f4ff')+ln('M4-6Q30-40 60-74M10-10Q40-34 66-52','#7fb8d8',3),f,r)).join('');
+ for(const [u,far] of[[-.35,1],[.35,1],[.75,1],[-.6,0],[.05,0],[.62,0]]){const X=x+rx*u,w=[7,8,10,11,12][i],k2=X+(u<0?-1:1)*(10+i*3);o+=ln(`M${X} ${y+ry*.5}L${k2} ${y+ry*.85}L${k2-3} ${G-3}`,INK,w+5)+ln(`M${X} ${y+ry*.5}L${k2} ${y+ry*.85}L${k2-3} ${G-3}`,far?D:a,w)}
+ o+=ball(x+4,y,rx,ry,C,D)+ln(`M${x-rx*.15} ${y-ry*.95}Q${x+rx*.25} ${y} ${x+rx*.1} ${y+ry*.9}`,INK,3)+[[.45,-.45],[.62,.05],[.4,.5],[-.2,.35],[-.12,-.3]].slice(0,s+1).map(t=>el(x+4+rx*t[0],y+ry*t[1],4+i,4.5+i,s==5?'#fff2b0':l,2)).join('');
+ const H=[14,34,56,70,80][i],hn=(X,Y,h,r,f=1)=>at(X,Y,1,q(`M-${6+i} 4Q-${h*.32}-${h*.5}-${h*.1}-${h}Q0-${h*.55} ${6+i} 2z`,g?'#fff2b0':a)+(s>2?q(`M-${h*.17}-${h*.6}l-${h*.24}-${h*.12} ${h*.18}-${h*.12}z`,g?'#fff2b0':a,2.5):''),f,r);
+ if(s==1)o+=ln(`M${hx-4} ${hy-R*.8}q-6-16-16-14M${hx+10} ${hy-R*.8}q0-18 12-20`,INK,3.5)+el(hx-21,hy-R*.8-14,4.5,4.5,a,2)+el(hx+23,hy-R*.8-20,4.5,4.5,a,2);else o+=hn(hx+R*.5,hy-R*.6,H*.85,34,-1);
+ o+=ball(hx,hy,R,R*.88,s>2?D:C,s>2?INK:D)+(s>1?hn(hx-R*.15,hy-R*.6,H,-14):'');
+ o+=(s>1?q(`M${hx-R*.7} ${hy+R*.5}q-${R*.6} ${R*.2}-${R*.5} ${R*.7}q${R*.3}-${R*.1} ${R*.8}-${R*.35}zM${hx} ${hy+R*.7}q0 ${R*.5}-${R*.45} ${R*.7}q0-${R*.4} ${R*.1}-${R*.8}z`,'#fff4d8',2.5):ln(`M${hx-R*.6} ${hy+R*.4}q${R*.3} ${R*.24} ${R*.6} 0`,INK,2.5))+eye(hx-R*.5,hy-R*.04,R*.23,s,e)+eye(hx+R*.2,hy-R*.04,R*.3,s,e);return o}
+/* 影獸：小幽影 → 蝙蝠 → 爪獸 → 夜王 */
+function shade(k,s){const {c,d,l,a,e}=s>4&&LEGEND[k]||MON[k],i=s-1,G=184,R=[38,33,29,28,28][i],x=100,hy=[118,98,78,70,66][i];let o='';
+ if(s>1){const z=[0,.8,.82,1.05,1.18][i],y=[0,104,104,100,98][i];o+=at(x+18,y,z,batwing(c,a))+at(x-18,y,z,batwing(c,a),-1)}
+ const ear=f=>at(x+f*R*.55,hy-R*.55,1,q(`M-${R*.36} 6L${R*.2}-${R*(.8+.16*i)} ${R*.36} 8z`,c)+p(`M-${R*.14} 2L${R*.14}-${R*(.5+.12*i)} ${R*.18} 4z`,a),f,14);
+ if(s<3){o+=ear(1)+ear(-1);if(s==1)o+=q(`M${x-R} ${hy}Q${x-R*1.05} ${hy+R*1.2} ${x-R*.9} ${hy+R*1.55}q${R*.24}-${R*.34} ${R*.5} 0q${R*.2} ${R*.24} ${R*.42} 0q${R*.24}-${R*.34} ${R*.5} 0q${R*.3} ${R*.2} ${R*.46}-${R*.1}Q${x+R} ${hy+R*.8} ${x+R} ${hy}z`,d);else o+=ball(x,hy+R*1.1,R*.6,R*.7,c,d)+ln(`M${x-9} ${hy+R*1.7}v12M${x+9} ${hy+R*1.7}v12`,INK,6)+el(x,hy+R*1.15,R*.34,R*.42,l)}
+ else{const by=[0,0,132,128,126][i],rx=[0,0,29,34,38][i],ry=[0,0,36,42,46][i],L=[0,0,18,21,24][i];
+  o+=ln(`M${x+rx*.5} ${by+20}Q${x+rx*2} ${by+50} ${x+rx*1.9} ${by+4}`,INK,12)+ln(`M${x+rx*.5} ${by+20}Q${x+rx*2} ${by+50} ${x+rx*1.9} ${by+4}`,d,7)+q(`M${x+rx*1.9-9} ${by+8}l9-24 10 23z`,a);
+  for(const f of[-1,1])o+=ball(x+f*rx*.62,G-L*1.1,L*.8,L*1.15,c,d)+q(`M${x+f*rx*.62-L} ${G}q2-11 ${L}-11t${L} 11z`,c)+claw(x+f*rx*.62-L*.6,G-6)+claw(x+f*rx*.62+L*.1,G-6);
+  o+=ball(x,by,rx,ry,c,d)+q(`M${x-rx*.55} ${by-ry*.5}Q${x} ${by-ry*.2} ${x+rx*.55} ${by-ry*.5}Q${x+rx*.5} ${by+ry*.6} ${x} ${by+ry*.75}Q${x-rx*.5} ${by+ry*.6} ${x-rx*.55} ${by-ry*.5}z`,l,2)+at(x,by-2,.36+.05*i,q('M10-30A32 32 0 1 0 28 14 26 26 0 0 1 10-30z',e));
+  for(const f of[-1,1])o+=at(x+f*rx*.8,by-ry*.5,1,ln('M0 0Q24 14 20 40',INK,17+i)+ln('M0 0Q24 14 20 40',c,11+i)+[10,19,28].map(X=>q(`M${X-3} 38l1 ${12+i*3} 7-${11+i*2}z`,'#fff',2)).join(''),f);
+  o+=ear(1)+ear(-1);if(s>3)o+=[1,-1].map(f=>at(x+f*R*.25,hy-R*.75,1,q(`M-7 4Q-2-${20+i*4} 20-${32+i*5} 18-14 8 6z`,s==5?'#ffd34d':a),f)).join('')}
+ o+=ball(x,hy,R,R*.88,c,d);const E=R*.28;
+ o+=eye(x-R*.38,hy-R*.02,E,s,e)+(s<3?eye(x+R*.38,hy-R*.02,E,s,e):`<g transform="translate(${2*x} 0) scale(-1 1)">${eye(x-R*.38,hy-R*.02,E,s,e)}</g>`);
+ o+=s<3?ln(`M${x-R*.2} ${hy+R*.46}q${R*.2} ${R*.2} ${R*.4} 0`,INK,2.5)+q(`M${x+R*.06} ${hy+R*.53}l3 7 4-8z`,'#fff',1.5):q(`M${x-R*.42} ${hy+R*.42}Q${x} ${hy+R*.56} ${x+R*.42} ${hy+R*.42}Q${x+R*.2} ${hy+R*.84} ${x} ${hy+R*.82}Q${x-R*.2} ${hy+R*.84} ${x-R*.42} ${hy+R*.42}z`,'#c2384a',2.5)+q(`M${x-R*.3} ${hy+R*.46}l3 8 4-7zM${x+R*.12} ${hy+R*.48}l3 8 4-8z`,'#fff',1.5);return o}
+function monV(k,s){const z=[0,.66,.76,.86,1,1][s],f=[quad,drake,quad,bird,drake,quad,quad,shark,bug,shade][k];
+ DEF={};const g=f(k,s);DEF.sh='<radialGradient id="sh"><stop stop-color="#1a1438" stop-opacity=".45"/><stop offset="1" stop-color="#1a1438" stop-opacity="0"/></radialGradient>';if(s>4)DEF.hl='<radialGradient id="hl"><stop offset=".3" stop-color="#fff6c0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd34d" stop-opacity="0"/></radialGradient>';
+ return `<svg viewBox="${s>4?"-22 -36 244 244":s>3?"-14 -20 226 226":"0 0 200 200"}" width="600" height="600"><defs>${Object.values(DEF).join('')}</defs>${s>4?'<circle cx="100" cy="92" r="112" fill="url(#hl)"/>'+ring('#ffd34d'):''}<ellipse cx="104" cy="194" rx="${74*z}" ry="${11*z}" fill="url(#sh)"/><g transform="translate(${100-100*z} ${194-188*z}) scale(${z})">${g}</g></svg>`}
+/* ---------- 隊長：訓練家造型 ---------- */
+const KIDS=[
+ {n:'小晴',skin:'#ffdcbc',sh:'#e8a888',hair:'#6a3a28',top:'#f07a30',low:'#345c8c',h:'buns',hat:'#ffc53a',e:'#2f8f5a'},
+ {n:'阿樂',skin:'#eebb90',sh:'#cc8c62',hair:'#2a2a4a',top:'#1f9a92',low:'#4a4a5e',h:'spiky',hat:'#ffc53a',e:'#3a6ad0'},
+ {n:'米可',skin:'#ffe2cc',sh:'#ecb09c',hair:'#b04a78',top:'#8c6be0',low:'#2f3a66',h:'long',hat:'#fff4e0',e:'#a03f90'},
+ {n:'大宇',skin:'#cf9468',sh:'#a56a44',hair:'#3b2a1e',top:'#f2c230',low:'#2d7a4b',h:'bowl',hat:'#2f7a50',e:'#7a4a20'}];
+function kidV(i,back){DEF={};const k=KIDS[i],H=k.hair,g=k.h,girl=g=='long';let o='<ellipse cx="60" cy="165" rx="38" ry="5" fill="#1a143840"/>';
+ if(back){
+  if(g=='buns')o+=q('M30 44Q8 52 12 82 26 78 36 58zM90 44q22 8 18 38-14-4-24-24z',H);if(girl)o+=q('M30 40Q18 92 34 112H86Q102 92 90 40z',H);
+  o+=q('M42 122h17v36H40zM61 122h17l2 36H61z',girl?k.skin:k.low)+q('M36 152h23v14H33q-1-8 3-14zM61 152h23q4 6 3 14H61z',k.hat)+(girl?q('M36 108h48l8 24H28z',k.low):q('M40 112h40v20H40z',k.low));
+  o+=q('M34 84Q18 96 14 116l12 6Q34 108 42 100z',k.top)+el(18,121,7.5,7.5,k.skin,3)+q('M84 90Q100 84 104 62l-13-5Q88 74 74 80z',k.top)+el(99,55,8,8,k.skin,3);
+  o+=q('M34 82Q60 74 86 82L84 120H36z',k.top)+q('M42 80h36q6 18 3 36H39q-3-18 3-36z',k.hat==='#fff4e0'?'#e87aa0':k.hat)+q('M46 98h28v13H46z','#fff4e0',2.5)+ln('M60 84v8',INK,3);
+  o+=ball(60,48,31,30,H,INK);if(g=='spiky')o+=q('M30 52 16 40l12-6-8-16 18 4 4-18 16 12L70 4l6 16 18-4-6 16 14 6-13 14Q60 66 30 52z',H)+q('M29 42Q60 56 91 42v9Q60 64 29 51z',k.hat);
+  else if(girl)o+=q('M27 36Q30 10 62 10 96 12 93 36 60 48 27 36z',k.hat)+q('M58 12l4-9 5 9z',k.hat);else o+=q('M28 46Q26 14 60 13 94 14 92 46 60 56 28 46z',k.hat)+p('M66 16Q90 20 90 44L78 48Q82 28 66 16z','#0003')+(g=='bowl'?q('M44 50q16 6 32 0v7q-16 6-32 0z','#fff4e0',2.5):'');
+ }else{
+  if(g=='buns')o+=q('M34 46Q8 50 10 84 26 82 40 62zM86 46q26 4 24 38-16-2-30-22z',H);if(girl)o+=q('M30 38Q14 88 30 114l12-4V60h36v50l12 4Q106 88 90 38z',H);
+  o+=q('M42 122h17v36H40zM61 122h17l2 36H61z',girl?k.skin:k.low)+(girl?q('M40 138h19v16H40zM61 138h19v16H61z','#fff4e0',2.5):'')+q('M30 166q0-14 12-14h17v14zM61 152h17q12 0 12 14H61z',k.hat)+(girl?q('M36 108h48l8 24H28z',k.low):q('M40 112h40v20q-9 4-19 0h-2q-10 4-19 0z',k.low));
+  o+=q('M36 84Q20 94 16 114l12 6Q36 108 44 100zM84 84q16 10 20 30l-12 6Q84 108 76 100z',k.top)+el(20,119,8,8,'#fff4e0',3)+el(100,119,8,8,'#fff4e0',3);
+  o+=q('M36 82Q60 76 84 82L82 118H38z',k.top)+q('M52 80h16l-3 38H55z','#fff4e0',2.5)+p('M74 84l9 0-2 32h-9z','#0002')+q('M40 80l14 14 6-12 6 12 14-14-20-5z',g=='spiky'?k.hat:'#fff4e0',2.5)+ln('M38 108h44',INK,5)+el(60,108,4.5,4.5,'#ffd34d',2.5)+(g=='buns'||g=='bowl'?ln('M44 84v32M76 84v32',k.hat,5):'');
+  o+=el(60,52,29,28,k.skin,3)+p('M34 62Q60 92 86 62 84 80 60 80T34 62z',k.sh)+el(60,58,24,18,k.skin);
+  o+=[46,74].map(X=>el(X,56,7,9.5,INK)+el(X,60,4.6,5,k.e)+el(X-2.2,52,2.8,3.2,'#fff')).join('')+ln('M38 44q7-4 14-1M68 43q7-3 14 1',H,3)+el(37,67,4.5,3,'#ff8a80')+el(83,67,4.5,3,'#ff8a80')+(i==1||i==3?q('M52 69q8 9 16 0z','#c2384a',2):ln('M54 70q6 5 12 0',INK,2.5));
+  if(g=='spiky')o+=q('M31 50 16 40l12-6-8-16 18 4 4-18 16 12L70 4l6 16 18-4-6 16 14 6-13 12-9-12-8 8-10-10-10 10-10-8z',H)+q('M31 34q29-10 58 0v8q-29-9-58 0z',INK,2)+el(47,35,10,7.5,'#8fe0ff',3.5)+el(73,35,10,7.5,'#8fe0ff',3.5)+el(44,33,3,2,'#fff')+el(70,33,3,2,'#fff');
+  else if(girl)o+=q('M31 58Q26 26 60 24t29 34Q84 46 78 38 66 48 50 38 38 46 31 58z',H)+q('M26 34Q28 8 64 9 98 12 94 34 60 24 26 34z',k.hat)+q('M62 11l3-9 6 9z',k.hat)+el(82,24,5,5,'#ff7aa8',2.5);
+  else o+=q('M31 56Q28 30 60 30t29 26Q86 44 76 42l-8 8-8-9-9 9-8-8Q34 46 31 56z',H)+q('M29 36Q28 8 60 8t31 28z',k.hat)+p('M66 11Q88 14 88 34H76Q78 20 66 11z','#0003')+q('M20 40Q40 26 90 34 92 40 88 42 50 36 24 46 18 46 20 40z',g=='bowl'?'#fff4e0':k.hat)+el(58,20,8,7,'#fff4e0',2.5)+at(58,20,.17,p('M0-26 7-8 26-7 11 5 17 24 0 13-17 24-11 5-26-7-7-8z',i?k.hat:'#f07a30'));
+ }
+ return `<svg viewBox="0 0 120 170" width="480" height="680"><defs>${Object.values(DEF).join('')}</defs>${o}</svg>`}
+const kid=(i,b)=>tag(`k-${i}-${b?1:0}`,KIDS[i].n),mon=(k,s)=>tag(`m-${k}-${s}`,nm(k,s)),medal=(i,on)=>tag(`d-${i}-${on?1:0}`,`第 ${i+1} 個徽章${on?'':'，還沒拿到'}`);
+const BALL='<svg viewBox="0 0 64 64" width="256" height="256"><defs><radialGradient id="b" cx=".35" cy=".3"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#b9f3ff" stop-opacity=".6"/><stop offset="1" stop-color="#ff9ed8" stop-opacity=".9"/></radialGradient><linearGradient id="s" x2="0" y2="1"><stop stop-color="#fff2a8"/><stop offset="1" stop-color="#ffb52e"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#b)" stroke="#fff" stroke-width="2.5"/><path d="M32 17l4.5 9.5 10.5 1.3-7.7 7.2 2 10.3L32 40.200l-9.300 5.100 2-10.300-7.700-7.200 10.500-1.300z" fill="url(#s)" stroke="#e0962a" stroke-width="2" stroke-linejoin="round"/><ellipse cx="21" cy="17" rx="8" ry="4.5" fill="#fff" opacity=".9" transform="rotate(-35 21 17)"/></svg>';
+/* ---------- 星泡學堂的五個道場 ---------- */
+const SC=[
+ {n:'青草道場',t:'注音第 1～3 課、字母、比長短'},
+ {n:'浪花道場',t:'拼音第 4～6 課、顏色、分與合'},
+ {n:'雷雲道場',t:'拼音第 7～9 課、動物、30 以內的數'},
+ {n:'火山道場',t:'國字第 1～3 課、單字、加法'},
+ {n:'星空殿堂',t:'國字第 4～6 課、對話、減法和時鐘'}];
+/* 兩個版本：名稱、道場（a 是場景編號）、怪獸起始編號 */
+const VER={
+ star:{n:'星泡學堂',o:0,g:SC.map((s,a)=>({n:s.n,t:s.t,a}))},
+ abc:{n:'ABC 英語島',o:5,note:'題目為兒童英語入門主題，自編內容。',g:[
+  {n:'彩虹海灣',t:'問候、名字、字母 A–E',a:1},{n:'雲上小屋',t:'Who 人物、字母 F–J',a:2},{n:'青青校園',t:'What 物品、教室用語、字母 K–O',a:0},{n:'星光舞台',t:'Let’s 動作、字母 P–T',a:4},{n:'火山城堡',t:'感覺、童話、字母 U–Z',a:3}]}};
+function medalV(i,on){const c=['#ff6b4a','#35a7d8','#5dbb4e','#a06be0','#ffb52e'][i],p=['M30 12a18 18 0 1 0 .1 0z','M30 10q18 20 14 30-4 10-14 10T16 40q-4-10 14-30z','M34 8 16 34h12l-4 18 20-27H32z','M30 8q16 14 14 28-3 14-14 14T16 36q0-8 6-12l3 6q6-8 5-22z','M30 9l6 14 15 1-12 10 4 15-13-8-13 8 4-15L9 24l15-1z'][i];
+ return `<svg viewBox="0 0 60 60" role="img" aria-label="第 ${i+1} 個徽章${on?'':'，還沒拿到'}"><path d="M18 2h24l16 16v24L42 58H18L2 42V18z" fill="${on?c:'#d5d8e4'}" stroke="#26304f" stroke-width="3"/>${on?`<path d="M42 2l16 16v24L42 58H30Q56 34 42 2z" fill="#0002"/>`:''}<path d="${p}" fill="${on?'#fff':'#b4b9cb'}"/></svg>`}
+function scene(a){$('bg').innerHTML=tag('s-'+a)}
+
+/* ---------- 題庫：[題目, 圖, [正確, 錯, 錯], 說明] ---------- */
+const E=(q,p,a,x)=>[q,p,a,x||`答案是 ${a[0]}`];
+const first=(w,p,a)=>E(`「${w}」的第一個注音是哪個？`,p,a,`「${w}」的第一個注音是 ${a[0]}`);
+const spell=(w,p,a)=>E(`「${w}」怎麼拼？`,p,a,`「${w}」拼成 ${a[0]}`);
+const char=(p,a)=>E('圖片是哪一個字？',p,a,`這是「${a[0]}」`);
+const small=(b,a)=>E(`大寫 ${b} 的小寫是哪個？`,'',a,`${b} 的小寫是 ${a[0]}`);
+const word=(p,a,q)=>E(q||'圖片的英文是哪個？',p,a,`答案是 ${a[0]}`);
+const anti=(w,a)=>E(`「${w}」的相反是什麼？`,'',a,`「${w}」的相反是「${a[0]}」`);
+const pick=(q,p,a,x)=>E(q,p,a,x||q.replace('＿',a[0]));
+const ZH=[
+ [first('貓','🐱',['ㄇ','ㄅ','ㄆ']),first('包','🎒',['ㄅ','ㄆ','ㄉ']),first('跑','🏃',['ㄆ','ㄅ','ㄈ']),first('蛋','🥚',['ㄉ','ㄌ','ㄅ']),first('飛','✈️',['ㄈ','ㄏ','ㄆ']),first('花','🌸',['ㄏ','ㄈ','ㄓ']),first('豬','🐷',['ㄓ','ㄗ','ㄔ']),first('車','🚗',['ㄔ','ㄓ','ㄑ']),first('龍','🐉',['ㄌ','ㄉ','ㄈ']),first('球','⚽',['ㄑ','ㄔ','ㄗ'])],
+ [spell('鳥','🐦',['ㄋㄧㄠˇ','ㄌㄧㄠˇ','ㄋㄧㄡˇ']),spell('羊','🐑',['ㄧㄤˊ','ㄧㄚˊ','ㄧㄤˇ']),spell('牛','🐮',['ㄋㄧㄡˊ','ㄌㄧㄡˊ','ㄋㄧㄠˊ']),spell('鞋','👟',['ㄒㄧㄝˊ','ㄒㄧㄚˊ','ㄐㄧㄝˊ']),spell('花','🌸',['ㄏㄨㄚ','ㄏㄨㄛ','ㄍㄨㄚ']),spell('手','✋',['ㄕㄡˇ','ㄙㄡˇ','ㄕㄠˇ']),spell('蟲','🐛',['ㄔㄨㄥˊ','ㄓㄨㄥˊ','ㄔㄨㄥˇ']),spell('狗','🐶',['ㄍㄡˇ','ㄍㄠˇ','ㄍㄡˋ']),spell('火','🔥',['ㄏㄨㄛˇ','ㄏㄨㄚˇ','ㄈㄨㄛˇ']),spell('鴨','🦆',['ㄧㄚ','ㄧㄝ','ㄧㄤ'])],
+ [spell('兔','🐰',['ㄊㄨˋ','ㄉㄨˋ','ㄊㄨˊ']),spell('月','🌙',['ㄩㄝˋ','ㄧㄝˋ','ㄩㄣˋ']),spell('星','⭐',['ㄒㄧㄥ','ㄒㄧㄣ','ㄕㄥ']),spell('雲','☁️',['ㄩㄣˊ','ㄩㄥˊ','ㄧㄣˊ']),spell('熊','🐻',['ㄒㄩㄥˊ','ㄒㄩㄣˊ','ㄑㄩㄥˊ']),spell('龜','🐢',['ㄍㄨㄟ','ㄍㄨㄞ','ㄎㄨㄟ']),spell('草','🌿',['ㄘㄠˇ','ㄔㄠˇ','ㄗㄠˇ']),
+  pick('有幾隻？選出國字。','🐥🐥🐥',['三','二','五'],'有三隻'),pick('有幾隻？選出國字。','🐟🐟🐟🐟',['四','六','三'],'有四隻'),pick('數字 8 的國字是哪個？','',['八','六','九'],'8 就是「八」'),pick('數字 7 的國字是哪個？','',['七','十','九'],'7 就是「七」'),pick('數字 10 的國字是哪個？','',['十','七','八'],'10 就是「十」')],
+ [anti('上',['下','左','山']),anti('左',['右','上','白']),char('⛰️',['山','上','白']),pick('大＿裡有好多魚。','🌊',['海','秋','拍']),pick('我和＿友一起玩。','🧒👦',['朋','秋','海']),pick('＿天到了，葉子變黃了。','🍂',['秋','朋','好']),pick('大家一起＿＿手。','👏',['拍','朋','秋'],'大家一起拍拍手。'),pick('天上的雲是＿色的。','☁️',['白','山','右']),pick('見面時說：「你＿！」','👋',['好','海','下']),pick('哪一個字和「手」有關？','✋',['拍','秋','海'],'「拍」的左邊是手，用手才能拍')],
+ [pick('我＿到書包了！','🎒',['找','我','王']),pick('＿是一年級的學生。','🙋',['我','找','主']),pick('國＿戴著皇冠。','👑',['王','主','千']),pick('小兔＿跳得好高。','🐰',['子','了','十']),pick('我吃飽＿。','🍚',['了','子','王']),pick('哪一個字裡有「木」？','🌳',['林','明','他'],'「林」裡面有兩個「木」'),pick('哪一個字裡有「日」？','☀️',['明','林','他'],'「明」的左邊是「日」'),pick('哪一個字和「人」有關？','🧑',['他','林','明'],'「他」的左邊是「人」'),pick('「我長高了」的「長」怎麼唸？','📏',['ㄓㄤˇ','ㄔㄤˊ','ㄓㄤˋ'],'「長高」的長唸 ㄓㄤˇ'),pick('「長長的路」的「長」怎麼唸？','🛤️',['ㄔㄤˊ','ㄓㄤˇ','ㄔㄤˇ'],'「長長的」的長唸 ㄔㄤˊ'),pick('哪一句話才通順？','',['小路上有一隻狗。','狗小路一隻上有。','有上一隻路小狗。'],'小路上有一隻狗。')]];
+const EN=[
+ [small('A',['a','o','e']),small('B',['b','d','p']),small('D',['d','b','a']),small('E',['e','c','a']),small('G',['g','q','j']),small('H',['h','n','b']),small('F',['f','t','j']),small('R',['r','n','v']),small('Q',['q','p','g'])],
+ [word('🔴',['red','blue','green'],'這是什麼顏色？'),word('🔵',['blue','red','yellow'],'這是什麼顏色？'),word('🟡',['yellow','green','blue'],'這是什麼顏色？'),word('🟢',['green','red','yellow'],'這是什麼顏色？'),word('🌅',['Good morning','Good night','Goodbye'],'早上看到老師，要說什麼？'),word('🎁',['Thank you','Sorry','Goodbye'],'收到禮物，要說什麼？'),word('👋',['Goodbye','Hello','Sorry'],'放學回家，跟同學說什麼？')],
+ [word('🐱',['cat','dog','pig']),word('🐶',['dog','cat','bird']),word('🐦',['bird','fish','dog']),word('🐟',['fish','bird','cat']),word('🐷',['pig','dog','fish']),word('⭐⭐⭐',['three','two','five'],'有幾顆星星？'),word('🍎🍎',['two','one','four'],'有幾顆蘋果？'),word('🎈🎈🎈🎈🎈',['five','three','four'],'有幾個氣球？')],
+ [word('🍎',['apple','banana','orange']),word('🍌',['banana','apple','milk']),word('📖',['book','bag','pen']),word('🎒',['bag','book','ball']),word('🥚',['egg','ant','pen']),word('🐱',['c','k','h'],'＿ a t，少了哪個字母？'),word('🐶',['d','b','p'],'＿ o g，少了哪個字母？'),word('🐷',['p','b','d'],'＿ i g，少了哪個字母？')],
+ [word('',["I'm fine.","I'm six.","It's red."],'How are you?'),word('',['My name is Amy.','It is a cat.','Good night.'],"What's your name?"),word('🎂',["I'm six.","I'm fine.",'Thank you.'],'How old are you?'),word('🍎',["It's red.","It's blue.","It's a dog."],'What color is it?'),word('🐱🐱🐱',['Three.','Two.','Five.'],'How many cats?'),word('📖',["It's a book.","It's a bag.","It's a pen."],"What's this?"),word('🐶',["It's a dog.","It's a cat.","It's a pig."],"What's this?")]];
+/* ---------- ABC 英語島 題庫：兒童英語入門主題，題目自編 ----------
+   s＝看圖聽音選句子 [問句（空白＝直接聽句子）, 圖, [正確, 錯, 錯], 中文]
+   w＝看圖選單字 [英文, 中文, 圖]，l＝這一關的字母。換內容只要改這裡 */
+const LET='apple,蘋果,🍎|ball,球,⚽|cat,貓,🐱|dog,狗,🐶|egg,蛋,🥚|fish,魚,🐟|goat,山羊,🐐|hat,帽子,🎩|insect,昆蟲,🐞|juice,果汁,🧃|kite,風箏,🪁|lion,獅子,🦁|monkey,猴子,🐵|nose,鼻子,👃|octopus,章魚,🐙|pig,豬,🐷|queen,皇后,👸|rabbit,兔子,🐰|sun,太陽,☀️|tiger,老虎,🐯|umbrella,雨傘,☂️|van,廂型車,🚐|watch,手錶,⌚|fox,狐狸,🦊|yo-yo,溜溜球,🪀|zebra,斑馬,🦓'.split('|').map((x,i)=>['abcdefghijklmnopqrstuvwxyz'[i],...x.split(',')]);
+const W=s=>s.split('|').map(x=>x.split(','));
+const ABC=[
+ {n:'問候',l:'abcde',w:W('hi,嗨,👋|bye,再見,🚌|name,名字,📛|boy,男生,👦|girl,女生,👧'),s:[
+  ['','🌅😊',['Good morning!','Good night!','Goodbye!'],'早安！'],['','🌙🛏️',['Good night!','Good morning!','Hello!'],'晚安！'],['','🚌👋',['Goodbye!','Good morning!','Thank you!'],'再見！'],
+  ['','🎁😊',['Thank you!',"I'm sorry.",'Good night!'],'謝謝你！'],['','🥛💦',["I'm sorry.",'Thank you!','Hello!'],'對不起。'],['','🤝',['Nice to meet you.',"I'm sorry.",'Good night!'],'很高興認識你。'],
+  ["What's your name?",'🙋 Amy',["I'm Amy.","I'm fine.",'Good night!'],'我是 Amy。'],["What's his name?",'👦 Ben',['His name is Ben.',"I'm fine.",'Thank you!'],'他的名字是 Ben。'],['How are you?','😊👍',["I'm fine.","I'm Amy.",'Goodbye!'],'我很好。']]},
+ {n:'人物',l:'fghij',w:W('mom,媽媽,👩|dad,爸爸,👨|baby,寶寶,👶|king,國王,🤴|boy,男生,👦|girl,女生,👧'),s:[
+  ['Who is he?','👨',["He's my father.","She's my mother.","It's a baby."],'他是我的爸爸。'],['Who is she?','👩',["She's my mother.","He's my father.","It's a baby."],'她是我的媽媽。'],['Who is he?','👦',["He's my brother.","She's my sister.","He's my grandfather."],'他是我的兄弟。'],
+  ['Who is she?','👧',["She's my sister.","He's my brother.","She's my grandmother."],'她是我的姐妹。'],['Who is he?','👴',["He's my grandfather.","She's my mother.","It's a baby."],'他是我的爺爺。'],['Who is she?','👵',["She's my grandmother.","He's my brother.","It's a baby."],'她是我的奶奶。'],
+  ['Who is she?','👩‍🏫',["She's my teacher.","He's my father.","It's a baby."],'她是我的老師。'],['','👨‍👩‍👧❤️',['I love my family.',"I'm sorry.",'Good night!'],'我愛我的家人。']]},
+ {n:'物品和教室',l:'klmno',w:W('book,書,📖|pen,筆,🖊️|bag,書包,🎒|ball,球,⚽|chair,椅子,🪑|kite,風箏,🪁'),s:[
+  ["What's this?",'📖',["It's a book.","It's a bag.","It's a ball."],'這是一本書。'],["What's this?",'✏️',["It's a pencil.","It's a chair.","It's a book."],'這是一枝鉛筆。'],["What's this?",'🎒',["It's a bag.","It's a pencil.","It's a kite."],'這是一個書包。'],["What's this?",'🪑',["It's a chair.","It's a ball.","It's a pen."],'這是一張椅子。'],["What's this?",'🪁',["It's a kite.","It's a book.","It's a chair."],'這是一個風箏。'],
+  ['','🧍⬆️',['Stand up.','Sit down.','Be quiet.'],'站起來。'],['','🪑⬇️',['Sit down.','Stand up.','Open your book.'],'坐下。'],['','📖👐',['Open your book.','Close your book.','Stand up.'],'打開書本。'],['','📕',['Close your book.','Open your book.','Raise your hand.'],'把書合起來。'],['','🙋',['Raise your hand.','Sit down.','Close your book.'],'舉手。'],['','🤫',['Be quiet.','Stand up.','Raise your hand.'],'保持安靜。']]},
+ {n:'動作',l:'pqrst',w:W('run,跑步,🏃|sing,唱歌,🎤|eat,吃,🍽️|read,看書,📖|swim,游泳,🏊|draw,畫畫,🎨|walk,走路,🚶'),s:[
+  ['','🏃💨',["Let's run!","Let's sleep!","Let's eat!"],'我們來跑步！'],['','🎤🎵',["Let's sing!","Let's swim!","Let's read!"],'我們來唱歌！'],['','💃🕺',["Let's dance!","Let's eat!","Let's draw!"],'我們來跳舞！'],['','🏊🌊',["Let's swim!","Let's walk!","Let's sing!"],'我們來游泳！'],['','📖👀',["Let's read!","Let's run!","Let's dance!"],'我們來看書！'],['','🍽️😋',["Let's eat!","Let's draw!","Let's swim!"],'我們來吃東西！'],['','🎨🖍️',["Let's draw!","Let's run!","Let's eat!"],'我們來畫畫！'],['','🚶🚶‍♀️',["Let's walk!","Let's read!","Let's sing!"],'我們來走路！'],['','⚽😄',["Let's play ball!","Let's sleep!","Let's read!"],'我們來玩球！']]},
+ {n:'感覺和童話',l:'uvwxyz',w:W('happy,開心,😄|sad,難過,😢|hot,很熱,🥵|cold,很冷,🥶|pig,豬,🐷|wolf,狼,🐺'),s:[
+  ['','😄🎈',["I'm happy.","I'm sad.","I'm angry."],'我很開心。'],['','😢💧',["I'm sad.","I'm happy.","I'm hot."],'我很難過。'],['','😠💢',["I'm angry.","I'm happy.","I'm sleepy."],'我很生氣。'],['','😴💤',["I'm sleepy.","I'm angry.","I'm hungry."],'我想睡覺。'],['','😋🍔',["I'm hungry.","I'm cold.","I'm sad."],'我肚子餓。'],['','🥶❄️',["I'm cold.","I'm hot.","I'm happy."],'我很冷。'],['','🥵☀️',["I'm hot.","I'm cold.","I'm sleepy."],'我很熱。'],
+  ['','🐷🐷🐷',['Three little pigs.','One big wolf.',"I'm sleepy."],'三隻小豬。'],['','🐺🍽️',['The wolf is hungry.','The pig is happy.','Three little pigs.'],'大野狼肚子餓。'],['','🐷🏠',['The pig is in the house.','The wolf is sad.','One big wolf.'],'小豬在房子裡。']]}];
+/* 每關：5 題看圖選句子、2 題聽音選字母、3 題看圖選單字 */
+function buildAbc(l){const U=ABC[l],le=mix(LET.filter(x=>U.l.includes(x[0]))),hard=['ckqs','gjz','iey'];
+ const sent=s=>[s[0]||'聽一聽，看圖選句子。',s[1],s[2],`${s[2][0]} ${s[3]}`,'s',s[0]||s[2][0]];
+ const phon=([c,w,z,p])=>{const i=c=='x'?2:0,no=c+hard.filter(h=>h.includes(c)).join('');return['聽一聽，少了哪個字母？',`${p} ${w.slice(0,i)}＿${w.slice(i+1)}`,[c,...mix([...'abcdefghijklmnopqrstuvwxyz'].filter(x=>!no.includes(x))).slice(0,2)],`${w} 是「${z}」`,'p',w]};
+ const word=([w,z,p])=>['聽一聽，看圖選單字。',p,[w,...mix(U.w.filter(x=>x[0]!=w)).slice(0,2).map(x=>x[0])],`${w} 是「${z}」`,'s',w];
+ return[...mix(U.s).slice(0,5).map(sent),...le.slice(0,2).map(phon),...mix(U.w).slice(0,3).map(word)]}
+const near=(n,lo=0,hi=30)=>[n,...mix([n-2,n-1,n+1,n+2].filter(v=>v>=lo&&v<=hi)).slice(0,2)].map(String);
+const R=(a,b)=>a+rnd(b-a+1), IT=['🍓','🍪','🌟','🍄','🐚'];
+const calc=(q,n,p='',x)=>[`${q} ＝ ？`,p,near(n),x||`${q} ＝ ${n}`];
+function clock(h,half){const m=half?180:0,a=(h%12)*30+(half?15:0);return `<svg viewBox="0 0 120 120" role="img" aria-label="時鐘"><circle cx="60" cy="60" r="56" fill="#fff" stroke="#2b2350" stroke-width="6"/>${[...Array(12)].map((_,i)=>{const t=(i+1)*Math.PI/6;return`<text x="${60+43*Math.sin(t)}" y="${64.500-43*Math.cos(t)}" font-size="13" text-anchor="middle" fill="#2b2350">${i+1}</text>`}).join('')}<path d="M60 60V36" stroke="#ff6b4a" stroke-width="7" stroke-linecap="round" transform="rotate(${a} 60 60)"/><path d="M60 60V22" stroke="#0f8f8c" stroke-width="4" stroke-linecap="round" transform="rotate(${m} 60 60)"/><circle cx="60" cy="60" r="5" fill="#2b2350"/></svg>`}
+const oclock=()=>{const h=R(1,12),o=mix([...Array(12)].map((_,i)=>i+1).filter(v=>v!=h));return['現在是幾點？',clock(h),[h,o[0],o[1]].map(v=>v+' 點'),`短針指 ${h}，長針指 12，是 ${h} 點`]};
+const halfpast=()=>{const h=R(1,11);return['現在是幾點？',clock(h,1),[`${h} 點半`,`${h+1} 點半`,`${h} 點`],`長針指 6，是 ${h} 點半`]};
+const shape=(p,a,x)=>()=>['這個像什麼形體？',p,a,x];
+const flat=(g,a)=>()=>['這是什麼圖形？',`<svg viewBox="0 0 120 90" role="img" aria-label="圖形"><g fill="#ff6b4a" stroke="#2b2350" stroke-width="4" stroke-linejoin="round">${g}</g></svg>`,a,`這是${a[0]}`];
+function bars(){const L=mix([40,70,105]),C=[['紅色','#e8483a'],['藍色','#2f7fd6'],['綠色','#35a45a']],w=rnd(2),t=w?40:105,i=L.indexOf(t),n=C.map(c=>c[0]);
+ return[`哪一枝${w?'最短':'最長'}？`,`<svg viewBox="0 0 120 66" role="img" aria-label="三枝鉛筆">${L.map((v,j)=>`<path d="M6 ${6+j*20}h${v-10}l10 7-10 7H6z" fill="${C[j][1]}" stroke="#2b2350" stroke-width="1.500"/>`).join('')}</svg>`,[n[i],...n.filter((_,j)=>j!=i)],`${n[i]}的${w?'最短':'最長'}`]}
+const MA=[
+ [()=>{const n=R(3,10);return['數一數，有幾個？',IT[rnd(5)].repeat(n),near(n,0,10),`一共有 ${n} 個`]},()=>{const n=R(1,8);return[`${n} 的下一個數是多少？`,'',near(n+1,0,10),`${n} 的下一個數是 ${n+1}`]},
+  bars,()=>{const n=R(5,7),k=R(2,n-1);return['從左邊數，小狗排在第幾個？','🐱'.repeat(k-1)+'🐶'+'🐱'.repeat(n-k),near(k,1,10).map(v=>`第 ${v} 個`),`小狗排在第 ${k} 個`]},()=>{const a=mix([1,2,3,4,5,6,7,8,9,10]).slice(0,3).sort((x,y)=>y-x);return['哪一個數最大？','',a.map(String),`${a[0]} 最大`]}],
+ [()=>{const n=R(5,9),a=R(1,n-1);return[`${n} 可以分成 ${a} 和多少？`,'',near(n-a,0,10),`${n} 可以分成 ${a} 和 ${n-a}`]},()=>{const a=R(1,9);return[`${a} 和多少合起來是 10？`,'',near(10-a,0,10),`${a} 和 ${10-a} 合起來是 10`]},()=>{const a=R(1,4),b=R(1,5),i=IT[rnd(5)];return[`${a} 和 ${b} 合起來是多少？`,i.repeat(a)+'　'+i.repeat(b),near(a+b,0,10),`${a} 和 ${b} 合起來是 ${a+b}`]},
+  mix([shape('⚽',['球','方盒','圓罐'],'足球像球，會到處滾'),shape('🎁',['方盒','球','圓罐'],'禮物盒像方盒，有平平的面'),shape('🥫',['圓罐','方盒','球'],'罐頭像圓罐，可以疊也可以滾')])[0],mix([flat('<circle cx="60" cy="45" r="36"/>',['圓形','三角形','正方形']),flat('<path d="M60 8 104 82H16z"/>',['三角形','圓形','長方形']),flat('<path d="M8 20h104v50H8z"/>',['長方形','三角形','圓形'])])[0]],
+ [()=>{const n=R(1,9);return[`1 個十和 ${n} 個一，是多少？`,'',[10+n,n+1,n<9?20+n:20].map(String),`1 個十和 ${n} 個一是 ${10+n}`]},()=>{const n=R(11,29);return[`${n} 的下一個數是多少？`,'',[n+1,n-1,n==29?28-1:n+2].map(String),`${n} 的下一個數是 ${n+1}`]},()=>{const n=R(12,30);return[`${n} 的前一個數是多少？`,'',near(n-1,1,30),`${n} 的前一個數是 ${n-1}`]},
+  ()=>{const a=mix([...Array(20)].map((_,i)=>i+11)).slice(0,3).sort((x,y)=>y-x);return['哪一個數最大？','',a.map(String),`${a[0]} 最大`]},()=>{const n=R(11,15);return['數一數，有幾個？',(i=>i.repeat(5)+'<br>'+i.repeat(5)+'<br>'+i.repeat(n-10))(IT[rnd(5)]),near(n,1,30),`10 個再加 ${n-10} 個，是 ${n} 個`]}],
+ [()=>{const a=R(1,4),b=R(1,5),i=IT[rnd(5)];return calc(`${a} ＋ ${b}`,a+b,i.repeat(a)+' ＋ '+i.repeat(b))},()=>{const a=R(2,6),b=R(1,4);return calc(`${a} ＋ ${b}`,a+b)},()=>{const a=R(1,9);return rnd(2)?calc(`${a} ＋ 0`,a):calc(`0 ＋ ${a}`,a)},()=>{const a=R(2,6),b=R(1,4);return[`車上有 ${a} 個人，又上來 ${b} 個人，現在有幾個人？`,'🚌',near(a+b,0,10),`${a} ＋ ${b} ＝ ${a+b}，有 ${a+b} 個人`]}],
+ [()=>{const a=R(4,10),b=R(0,a);return calc(`${a} － ${b}`,a-b)},()=>{const a=R(5,10),b=R(1,4);return[`有 ${a} 個，吃掉 ${b} 個，剩下幾個？`,'🍪'.repeat(a),near(a-b,0,10),`${a} － ${b} ＝ ${a-b}，剩下 ${a-b} 個`]},()=>{const a=R(5,10),b=R(1,a-1);return[`姐姐有 ${a} 顆糖，弟弟有 ${b} 顆。姐姐多幾顆？`,'🍬',near(a-b,0,10),`${a} － ${b} ＝ ${a-b}，多 ${a-b} 顆`]},oclock,halfpast]];
+function build(l,m){const z=mix(ZH[l]).slice(0,4),e=mix(EN[l]).slice(0,3),g=mix(MA[l]).slice(0,3).map(f=>f());
+ return mix(m=='abc'?buildAbc(l):[...z,...e,...g]).map((q,i)=>({q:q[0],p:q[1],a:q[2][0],o:mix(q[2]),x:q[3],m:i%5+VER[m].o,k:q[4],v:q[5],w:q[6]}))}
+
+/* ---------- 直式注音：讀音＋字，破音字用詞來判斷 ---------- */
+const ZY={};`ㄧ一 ㄑㄧ七 ㄙㄢ三 ㄕㄤˋ上 ㄒㄧㄚˋ下 ㄉㄧㄡ丟 ㄓㄨˇ主 ㄓ之枝隻 ㄐㄧㄡˇ九 ㄧㄝˇ也 ˙ㄌㄜ了 ㄦˋ二 ㄨˇ五 ㄌㄧㄤˋ亮 ㄖㄣˊ人 ㄕㄣˊ什 ㄗㄞˇ仔 ㄊㄚ他 ㄧˇ以 ㄋㄧˇ你 ㄌㄞˊ來 ㄒㄧㄚˊ俠 ㄍㄜˋ個 ㄙㄢˇ傘 ㄒㄧㄤˋ像 ㄊㄨˋ兔 ㄌㄧㄤˇ兩 ㄅㄚ八 ㄌㄧㄡˋ六 ㄍㄨㄥˋ共 ㄗㄞˋ再在 ㄍㄨㄢ冠關 ㄔㄨ出 ㄖㄣˋ刃 ㄈㄣ分 ㄉㄠˋ到 ㄑㄧㄢˊ前 ㄕㄥˋ剩 ㄐㄧㄚ加家 ㄅㄠ包 ㄕˊ十時 ㄑㄧㄢ千 ㄅㄢˋ半 ㄧㄡˋ又右 ㄧㄡˇ友有 ㄈㄢˇ反 ㄐㄩˋ句 ㄎㄜˇ可 ㄔ吃 ㄏㄜˊ合河盒 ㄊㄨㄥˊ同 ㄏㄢˋ和 ㄉㄨㄥ咚 ㄋㄚˇ哪 ㄋㄧㄢˋ唸 ㄙˋ四 ㄏㄨㄟˊ回 ㄍㄨㄛˊ國 ㄩㄢˊ圓 ㄊㄨˊ圖 ㄕˋ士是 ㄉㄨㄛ多 ㄉㄚˋ大 ㄊㄧㄢ天 ㄏㄠˇ好 ㄐㄧㄝˇ姐 ㄗˇ子 ㄗˋ字 ㄒㄩㄝˊ學 ㄒㄧㄝˇ寫 ㄅㄠˇ寶飽 ㄐㄧㄤ將 ㄉㄨㄟˋ對 ㄒㄧㄠˇ小 ㄕㄠˇ少 ㄐㄧㄢ尖 ㄐㄧㄡˋ就 ㄨㄟˇ尾 ㄕㄢ山 ㄗㄨㄛˇ左 ㄔㄚˋ差 ㄕ師 ㄋㄧㄢˊ年 ㄐㄧˇ幾 ㄉㄧˋ弟第 ㄒㄧㄥˊ形 ˙ㄉㄜ得的 ㄘㄨㄥˊ從 ㄗㄣˇ怎 ㄔㄥˊ成 ㄨㄛˇ我 ㄉㄞˋ戴 ㄕㄡˇ手 ㄘㄞˊ才 ㄓㄠˇ找 ㄆㄞ拍 ㄆㄧㄣ拼 ㄓˇ指紙 ㄐㄩㄢˇ捲 ㄉㄧㄠˋ掉 ㄆㄞˊ排 ㄓㄜˊ摺 ㄕㄡ收 ㄈㄤˋ放 ㄕㄨˋ數 ㄨㄣˊ文 ㄈㄤ方 ㄖˋ日 ㄗㄠˇ早 ㄇㄧㄥˊ明 ㄒㄧㄥ星 ㄅㄠˋ暴 ㄕㄨ書 ㄗㄨㄟˋ最 ㄩㄝˋ月 ㄆㄥˊ朋 ㄇㄨˋ木 ㄌㄧㄣˊ林 ㄍㄨㄛˇ果 ㄍㄨㄟˋ桂 ㄢˋ案 ㄇㄨˇ母 ㄑㄧˋ氣 ㄆㄠˋ泡 ㄓㄨˋ注 ㄏㄞˇ海 ㄉㄧ滴 ㄍㄨㄣˇ滾 ㄏㄨㄛˇ火 ㄒㄩㄥˊ熊 ㄉㄥ燈 ㄆㄧㄢˋ片 ㄋㄧㄡˊ牛 ㄨˋ物 ㄏㄨˊ狐 ㄍㄡˇ狗 ㄨㄤˊ王 ㄨㄢˊ玩 ㄒㄧㄢˋ現 ㄑㄧㄡˊ球 ㄕㄥ生 ㄩㄥˋ用 ㄉㄧㄝˊ疊 ㄅㄞˊ白 ㄏㄨㄤˊ皇黃 ㄒㄧㄤ相 ㄎㄢˋ看 ㄉㄨㄢˇ短 ㄌㄧˇ禮裡 ㄑㄧㄡ秋 ㄉㄚˊ答 ㄌㄨㄥˊ籠龍 ㄇㄧˇ米 ㄊㄤˊ糖 ㄊㄨㄢˊ糰 ㄏㄨㄥˊ紅 ㄐㄧˊ級 ㄌㄩˋ綠 ㄐㄧ績 ㄍㄨㄢˋ罐 ㄧㄤˊ羊 ㄩˇ羽雨 ㄧˋ翼 ㄌㄠˇ老 ㄖㄡˋ肉 ㄋㄥˊ能 ㄙㄜˋ色 ㄏㄨㄚ花 ㄧㄥ英 ㄘㄠˇ草 ㄨㄢˋ萬 ㄧㄝˋ葉 ˙ㄓㄜ著 ㄌㄢˊ藍 ㄆㄧㄥˊ蘋 ㄉㄢˋ蛋 ㄍㄨㄚ蝸 ㄔㄨㄥˊ蟲 ㄨㄟˋ衛 ㄧㄠˋ要 ㄐㄧㄢˋ見 ㄐㄧㄠˇ角 ㄏㄨㄚˋ話 ㄕㄨㄛ說 ㄅㄧㄢˋ變 ㄓㄨ豬 ㄇㄠ貓 ㄑㄧˇ起 ㄆㄠˇ跑 ㄍㄣ跟 ㄌㄨˋ路 ㄊㄧㄠˋ跳 ㄔㄜ車 ㄓㄜˋ這 ㄊㄨㄥ通 ㄒㄩㄢˇ選 ㄅㄧㄢ邊 ㄓㄣ針 ㄧㄣˊ銀 ㄔㄤˊ長 ㄩㄣˊ雲 ㄇㄧㄢˋ面 ㄒㄧㄝˊ鞋 ㄧㄣ音 ㄕㄨㄣˋ順 ㄊㄡˊ頭 ㄎㄜ顆 ㄊㄧˊ題 ㄧㄢˊ顏 ㄈㄥ風 ㄈㄟ飛 ㄊㄧˇ體 ㄍㄠ高 ㄩˊ魚 ㄋㄧㄠˇ鳥 ㄧㄚ鴨 ˙ㄇㄜ麼 ㄉㄧㄢˇ點 ㄍㄨㄟ龜 ㄕㄨㄟˇ水 ㄖㄨㄥˊ絨 ㄧㄢˋ焰 ㄇㄠˊ毛 ㄌㄧㄝˋ烈 ㄗㄨㄥ鬃 ㄧㄢˊ炎 ㄔˋ熾 ㄋㄨˋ怒 ㄔㄠˊ潮 ㄘㄤ滄 ㄌㄨˋ鹿 ㄍㄨˇ古 ㄐㄧˊ疾 ㄧㄥ鷹 ㄌㄧㄡˊ流 ㄏㄜˊ河 ㄩˇ宇 ㄓㄡˋ宙 ㄐㄧㄚˇ甲 ㄓㄨㄥˋ重 ㄖㄨㄥˊ熔 ㄅㄧㄥ冰 ㄧㄚˊ牙 ㄕㄨㄤ霜 ㄐㄧˊ極 ㄑㄧˊ鰭 ㄌㄧˋ利 ㄕㄚ鯊 ㄕㄣ深 ㄕㄨㄤ雙 ㄐㄩˋ巨 ㄐㄧㄣ金 ㄧㄥˇ影 ㄧㄝˋ夜 ㄈㄨˊ蝠 ㄢˋ闇暗 ㄓㄨㄚˇ爪 ㄔㄨㄢˊ傳 ㄉㄧㄢˋ電 ㄌㄧㄥˊ鈴 ㄘㄨㄥˊ叢 ㄍㄨㄞˋ怪 ㄐㄧㄣˋ進 ㄑㄩˋ去 ㄇㄨˋ目 ㄏㄨㄛˇ夥 ㄅㄢˋ伴 ㄕㄥ升 ㄏㄡˋ後 ㄏㄨㄚˋ化 ˙ㄛ喔 ㄏㄨㄢˋ換 ㄐㄧㄢˋ鑑 ㄉㄠˋ道 ㄔㄤˇ場 ㄌㄧˋ厲 ㄏㄞˋ害 ㄧㄡˊ油 ㄉㄨㄟˋ隊 ㄒㄧㄢ先 ㄉㄤ當 ㄒㄧㄤˋ向 ㄐㄧㄢˋ鍵 ㄩˋ遇 ㄎㄡˇ口 ㄊㄧㄠˇ挑 ㄓㄢˋ戰 ㄍㄨㄥ恭 ㄒㄧˇ喜 ㄐㄩㄣ軍 ㄐㄧㄤˇ獎 ㄅㄟ盃 ㄉㄡ都 ㄋㄚˊ拿 ˙ㄇㄚ嗎 ㄉㄠˇ島 ㄑㄧㄥ青 ㄎㄜˋ課 ㄅㄧˇ比 ㄩˇ與 ㄌㄟˊ雷 ㄉㄨㄥˋ動 ㄋㄟˋ內 ㄈㄚˇ法 ㄎㄨㄥ空 ㄉㄧㄢˋ殿 ㄊㄤˊ堂 ㄐㄧㄢˇ減 ㄏㄨㄥˊ虹 ㄨㄢ灣 ㄨㄣˋ問 ㄏㄡˋ候 ㄨ屋 ㄩㄢˊ園 ㄆㄧㄣˇ品 ㄐㄧㄠˋ教 ㄕˋ室 ㄩˇ語 ㄍㄨㄤ光 ㄊㄞˊ台 ㄗㄨㄛˋ作 ㄔㄥˊ城 ㄅㄠˇ堡 ㄍㄢˇ感 ㄐㄩㄝˊ覺 ㄊㄨㄥˊ童 ㄉㄢ單 ㄘㄞˋ菜 ㄎㄨㄣ昆 ㄓ汁 ㄓㄥ箏 ㄓㄤ章 ㄏㄡˋ后 ㄏㄨˇ虎 ㄒㄧㄤ廂 ㄅㄧㄠˇ錶 ㄅㄢ斑 ㄏㄞ嗨 ㄗㄞˋ再 ㄇㄧㄥˊ名 ㄋㄢˊ男 ㄋㄩˇ女 ㄢ安 ㄨㄢˇ晚 ㄒㄧㄝˋ謝 ㄅㄨˋ不 ㄖㄣˋ認 ㄕˋ識 ㄊㄚ她 ㄞˋ愛 ㄓㄤ張 ㄓㄢˋ站 ㄗㄨㄛˋ坐 ㄉㄚˇ打 ㄅㄚˇ把 ㄏㄜˊ合 ㄐㄩˇ舉 ㄅㄠˇ保 ㄔˊ持 ㄐㄧㄥˋ靜 ㄇㄣ們 ㄉㄨㄥ東 ㄏㄨㄚˋ畫 ㄌㄤˊ狼 ㄧㄝˇ野 ㄈㄤˊ房 ㄊㄧㄥ聽 ㄇㄧㄠˊ描 ㄊㄧㄠˊ條 ㄒㄧㄢˋ線 ㄒㄧㄥˊ型 ㄒㄧㄥˋ興 ㄇㄧㄢˊ綿 ㄉㄧˋ地 ㄔㄨㄤˊ床 ㄐㄧ雞 ㄐㄧˋ記 ㄅㄣˇ本 ㄔㄨㄣˊ唇 ㄖㄨˇ乳 ㄇㄚˇ馬 ㄔㄣˋ襯 ㄕㄢ衫 ㄧ衣 ㄧㄤˊ洋 ㄓㄨㄤ裝 ㄎㄨˋ褲 ㄨㄚˋ襪 ㄨㄞˋ外 ㄊㄠˋ套 ㄒㄧㄤ箱 ㄌㄧˊ狸 ㄍㄨㄛ鍋 ㄎㄞ開 ㄒㄧㄣ心 ㄋㄢˊ難 ㄍㄨㄛˋ過 ㄒㄧㄤˇ想 ㄅㄧㄥˋ病 ㄉㄨˋ肚 ㄜˋ餓 ㄏㄣˇ很 ㄖㄜˋ熱 ㄌㄥˇ冷 ㄍㄨㄥ公 ㄅㄟ杯 ㄊㄞˋ太 ㄧㄤˊ陽 ㄈㄨˊ服 ㄒㄧㄤˋ象 ㄏㄨㄟˋ會 ㄔㄨˋ處 ㄗㄨˊ足 ㄓㄥˋ正 ㄎㄚ咖 ㄈㄟ啡 ㄗˇ紫 ㄐㄩˊ橘 ㄏㄟ黑 ㄅㄚˋ爸 ㄇㄚ媽 ㄒㄩㄥ兄 ㄇㄟˋ妹 ㄧㄝˊ爺 ㄋㄞˇ奶 ㄧㄢˇ眼 ㄐㄧㄥ睛 ㄦˇ耳 ㄉㄨㄛˇ朵 ㄅㄧˊ鼻 ㄗㄨㄟˇ嘴 ㄅㄚ巴 ㄐㄧㄠˇ腳 ㄑㄧㄢ鉛 ㄅㄧˇ筆 ㄔˇ尺 ㄌㄚˋ蠟 ㄐㄧㄢˇ剪 ㄉㄠ刀 ㄒㄧㄠˋ校 ㄧˇ椅 ㄇㄣˊ門 ㄓㄨㄥ鐘 ㄉㄧㄢˋ電 ㄋㄠˇ腦 ㄒㄧㄤ香 ㄐㄧㄠ蕉 ㄆㄨˊ葡 ㄊㄠˊ萄 ㄇㄟˊ莓 ㄒㄧ西 ㄍㄨㄚ瓜 ㄈㄢ番 ㄑㄧㄝˊ茄 ㄌㄨㄛˊ蘿 ㄅㄛ蔔 ㄩˋ玉 ㄕ獅 ㄏㄡˊ猴 ㄅㄨˋ步 ㄧㄡˊ游 ㄩㄥˇ泳 ㄔㄤˋ唱 ㄍㄜ歌 ㄨˇ舞 ㄕㄨㄟˋ睡 ㄗㄡˇ走 ㄑㄧㄥˊ晴 ㄍㄨㄚ颳 ㄒㄩㄝˇ雪 ㄇㄨˇ姆 ㄇㄧㄢˊ棉 ㄘㄞˇ彩 ㄐㄧㄥ鯨 ㄆㄣ噴 ㄌㄤˋ浪 ㄧㄚˊ芽 ㄉㄡˋ豆 ㄇㄠˋ帽 ㄙㄣ森 ㄕˊ石 ㄉㄨㄣ墩 ㄧㄢˊ岩 ㄕㄡˋ獸 ㄩㄝˋ岳 ㄌㄧㄡ溜`.split(' ').forEach(g=>{const [,y,c]=g.match(/^([˙ㄅ-ㄩˊˇˋ]+)(.+)$/);for(const x of c)ZY[x]=y});
+const PH={'隊長':'ㄉㄨㄟˋ ㄓㄤˇ','冠軍':'ㄍㄨㄢˋ ㄐㄩㄣ','名字':'ㄇㄧㄥˊ ˙ㄗ','房子':'ㄈㄤˊ ˙ㄗ','謝謝':'ㄒㄧㄝˋ ˙ㄒㄧㄝ','合起來':'ㄏㄜˊ ㄑㄧˇ ㄌㄞˊ','東西':'ㄉㄨㄥ ˙ㄒㄧ','看圖':'ㄎㄢˋ ㄊㄨˊ','聽一聽':'ㄊㄧㄥ ㄧ ㄊㄧㄥ','描一描':'ㄇㄧㄠˊ ㄧ ㄇㄧㄠˊ','寫得':'ㄒㄧㄝˇ ˙ㄉㄜ','這是一本':'ㄓㄜˋ ㄕˋ ㄧˋ ㄅㄣˇ','畫畫':'ㄏㄨㄚˋ ㄏㄨㄚˋ','溜溜':'ㄌㄧㄡ ㄌㄧㄡ','頭髮':'ㄊㄡˊ ㄈㄚˇ','帽子':'ㄇㄠˋ ˙ㄗ','褲子':'ㄎㄨˋ ˙ㄗ','鞋子':'ㄒㄧㄝˊ ˙ㄗ','襪子':'ㄨㄚˋ ˙ㄗ','鴨子':'ㄧㄚ ˙ㄗ','箱子':'ㄒㄧㄤ ˙ㄗ','鍋子':'ㄍㄨㄛ ˙ㄗ','杯子':'ㄅㄟ ˙ㄗ','肚子':'ㄉㄨˋ ˙ㄗ','衣':'ㄧ','爸爸':'ㄅㄚˋ ˙ㄅㄚ','媽媽':'ㄇㄚ ˙ㄇㄚ','爺爺':'ㄧㄝˊ ˙ㄧㄝ','奶奶':'ㄋㄞˇ ˙ㄋㄞ','寶寶':'ㄅㄠˇ ˙ㄅㄠ','鼻子':'ㄅㄧˊ ˙ㄗ','椅子':'ㄧˇ ˙ㄗ','獅子':'ㄕ ˙ㄗ','猴子':'ㄏㄡˊ ˙ㄗ','嘴巴':'ㄗㄨㄟˇ ˙ㄅㄚ','眼睛':'ㄧㄢˇ ˙ㄐㄧㄥ','耳朵':'ㄦˇ ˙ㄉㄨㄛ','睡覺':'ㄕㄨㄟˋ ㄐㄧㄠˋ','蘿蔔':'ㄌㄨㄛˊ ˙ㄅㄛ','數一數':'ㄕㄨˇ ㄧ ㄕㄨˇ','左邊數':'ㄗㄨㄛˇ ㄅㄧㄢ ㄕㄨˇ','長高':'ㄓㄤˇ ㄍㄠ','的長唸':'˙ㄉㄜ - ㄋㄧㄢˋ','星星':'ㄒㄧㄥ ˙ㄒㄧㄥ','弟弟':'ㄉㄧˋ ˙ㄉㄧ','姐姐':'ㄐㄧㄝˇ ˙ㄐㄧㄝ','葉子':'ㄧㄝˋ ˙ㄗ','兔子':'ㄊㄨˋ ˙ㄗ','火將':'ㄏㄨㄛˇ ㄐㄧㄤˋ','第一':'ㄉㄧˋ ㄧ','個一是':'ㄍㄜˋ ㄧ ㄕˋ','個一，':'ㄍㄜˋ ㄧ -','一年級':'ㄧ ㄋㄧㄢˊ ㄐㄧˊ'};
+function zy(t,q){const r=[],hide=q&&/怎麼唸/.test(q)?'長':q&&/第一個注音|怎麼拼/.test(q)?q.match(/「(.+?)」/)[1]:'';
+ for(let i=0;i<t.length;){const p=Object.keys(PH).find(k=>t.startsWith(k,i));if(p){PH[p].split(' ').forEach(y=>r.push(y=='-'?'':y));i+=p.length;continue}
+  let y=ZY[t[i]]||'';if(t[i]=='一'){const n=ZY[t[i+1]]||'';y=!n?'ㄧ':n.endsWith('ˋ')?'ㄧˊ':'ㄧˋ'}r.push(y);i++}
+ let i=-1,last=0,h='';
+ t.replace(/(「?)([一-鿿])([，。？！」：]*)/g,(m,a,c,b,at)=>{h+=t.slice(last,at);last=at+m.length;const y=hide.includes(c)&&hide?'':r[at+a.length];
+  const tone=(y.match(/[ˊˇˋ]/)||[''])[0],s=y.replace(/[˙ˊˇˋ]/g,'');
+  h+=`<span class="z">${a}${c}${y?`<i aria-hidden="true">${y[0]=='˙'?'<b class="dot"></b>':''}${[...s].map((k,j)=>`<b>${k=='ㄧ'?'<u></u>':k}${tone&&j==s.length-1?`<s>${tone}</s>`:''}</b>`).join('')}</i>`:''}${b}</span>`});
+ return h+t.slice(last)}
+
+/* ---------- 高清繪圖：所有圖都是向量，放多大都清楚 ---------- */
+const KIND={m:(k,s)=>monV(k,s),k:(i,b)=>kidV(i,b),s:a=>sceneV(a),d:(i,on)=>medalV(i,on),b:()=>BALL};
+const URI={},uri=key=>URI[key]=URI[key]||(()=>{const p=key.split('-');return 'data:image/svg+xml,'+encodeURIComponent(KIND[p[0]](...p.slice(1).map(Number)).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))})();
+const tag=(key,label='')=>`<img class="px" src="${uri(key)}" alt="${label}" draggable="false">`;
+/* 地圖上的小圖：先畫成大張點陣，走路時才順 */
+const spr={};function sprite(id,svg,w,h){if(spr[id])return spr[id].ok;const e=spr[id]={ok:null},im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);e.ok=c};im.src='data:image/svg+xml,'+encodeURIComponent(svg().replace(/ width="\d+" height="\d+">/,'>').replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `));return null}
+/* 固定亂數，讓花草位置每次都一樣 */
+const seed=n=>()=>(n=(n*16807+11)%2147483647)/2147483647;
+
+/* ---------- 對戰與首頁背景 ---------- */
+function sceneV(a){const r=seed(a*97+5),D=[];let id=0;
+ const lg=(...c)=>{const n='l'+id++;D.push(`<linearGradient id="${n}" x2="0" y2="1">${c.map((v,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${v}"/>`).join('')}</linearGradient>`);return`url(#${n})`},rg=(c,o=1,e=0)=>{const n='r'+id++;D.push(`<radialGradient id="${n}"><stop stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="${e}"/></radialGradient>`);return`url(#${n})`},
+ bg=(c,d)=>{const n='r'+id++;D.push(`<radialGradient id="${n}" cx=".36" cy=".28" r=".8"><stop stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient>`);return`url(#${n})`};
+ const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`,C=(x,y,R,f,o='')=>`<circle cx="${x}" cy="${y}" r="${R}" fill="${f}" ${o}/>`,many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+ const sky=(...c)=>`<path d="M0 0h1200v800H0z" fill="${lg(...c)}"/>`,glow=(x,y,R,c,o=.9)=>C(x,y,R,rg(c,o));
+ const cg=lg('#ffffff','#d6e9fb'),cloud=(x,y,s,o=1,f=cg)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}" fill="${f}"><ellipse cx="0" cy="8" rx="98" ry="22"/><circle cx="-46" cy="-6" r="30"/><circle cx="-6" cy="-26" r="42"/><circle cx="42" cy="-10" r="32"/></g>`;
+ const hill=(y,h,f,ph=0)=>P('M0 800V'+y+many(13,i=>` L${i*100} ${y-h*(.5+.5*Math.sin(i*.8+ph))}`).replace(/ L(\d+) ([\d.-]+)/g,(m,x,v)=>` ${x==0?'L':'S'}${x==0?'':`${x-50} ${v} `}${x} ${v}`)+'V800z',f);
+ const tree=(x,y,s,c,d)=>{const f=bg(c,d);return`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="6" cy="4" rx="62" ry="11" fill="#0003"/><path d="M-9 2q4-40 0-70h20q-4 34 2 70z" fill="${lg('#a87448','#6e4628')}"/><g fill="${f}"><circle cx="-38" cy="-88" r="36"/><circle cx="40" cy="-86" r="38"/><circle cx="0" cy="-72" r="40"/><circle cx="0" cy="-128" r="46"/></g><ellipse cx="-16" cy="-146" rx="20" ry="11" fill="#fff" opacity=".28"/></g>`};
+ const blades=(y,n,c,h)=>many(n,()=>{const x=r()*1200,H=h*(.6+r()*.7),b=(r()-.5)*22;return`<path d="M${x-4} ${y+r()*30}q${b*.4}-${H*.6} ${b}-${H}q${6-b*.2} ${H*.5} 8 ${H}z"/>`}).replace(/^/,`<g fill="${c}">`)+'</g>';
+ const flower=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})">${many(5,i=>`<circle cx="${9*Math.cos(i*1.257)}" cy="${9*Math.sin(i*1.257)}" r="7" fill="${c}"/>`)}<circle r="5.500" fill="#ffd84a"/></g>`;
+ let o='';
+ if(a==0)o=sky('#3fa9ee','#9bdcfb','#eafaff')+glow(950,150,300,'#fff6c0')+C(950,150,58,'#fff7cf')+cloud(210,150,1.3)+cloud(640,90,.8,.85)+cloud(1080,270,.9,.9)+hill(480,170,lg('#a9d8ec','#c9ecd8'),1)+hill(520,120,lg('#9ddc8c','#6fc46a'),2.6)+many(9,i=>tree(40+i*140+r()*40,520+r()*18,.42+r()*.12,'#8fdc7a','#3f9a54'))+hill(600,70,lg('#8ddc66','#4fae4a'),.4)+tree(70,650,1.15,'#8ade6c','#2f8a48')+tree(1130,640,1.25,'#8ade6c','#2f8a48')+tree(330,590,.62,'#9ce67e','#3f9a54')+hill(690,30,lg('#7fd85a','#3d9a42'),3)+many(26,()=>flower(r()*1200,690+r()*100,.8+r()*.5,['#ff8fb4','#ffffff','#ffb04a','#c79cff'][r()*4|0]))+blades(760,150,'#2f8a3f',34);
+ if(a==1)o=sky('#2f9fea','#8fdcf8','#fff3d4')+glow(260,170,320,'#fff2b0')+C(260,170,56,'#fffbe0')+cloud(720,130,1.4)+cloud(1050,230,.9,.9)+cloud(80,300,.7,.8)+P('M700 440q90-130 190-90 80-70 160 90z',lg('#7fc8a0','#3f9a8a'))+P('M120 440q60-70 150 0z',lg('#8fd0b0','#4aa290'))+`<path d="M0 436h1200v230H0z" fill="${lg('#1f8fd0','#3fc4dc','#a8f0e8')}"/>`+many(60,()=>`<rect x="${r()*1200}" y="${446+r()*150}" width="${20+r()*60}" height="3" rx="1.500" fill="#fff" opacity="${.2+r()*.5}"/>`)+P('M0 640q200-60 420-20t420-6 360-20v210H0z','#ffffffb0')+P('M0 656q200-60 420-20t420-6 360-20v200H0z',lg('#ffefbe','#f0c878'))+many(50,()=>`<ellipse cx="${r()*1200}" cy="${690+r()*100}" rx="${5+r()*12}" ry="3" fill="#d9a85a" opacity=".45"/>`)+[[90,700,1.2],[1110,690,1.35]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10 0q22-110 4-200l16-4q22 96 4 204z" fill="${lg('#c99860','#8a5c34')}"/>${[-160,-120,-65,-20,20].map(k=>`<path transform="translate(2 -200) rotate(${k+70})" d="M0 0q50-60 130-30-60-4-126 42z" fill="${lg('#7fd86a','#2f9150')}"/>`).join('')}<circle cx="-4" cy="-192" r="11" fill="#8a5c34"/><circle cx="16" cy="-190" r="11" fill="#a06c3c"/></g>`).join('')+many(7,()=>`<path transform="translate(${r()*1200} ${700+r()*80}) scale(${.6+r()*.5}) rotate(${r()*60})" d="M0-22 6-7 22-7 10 4 15 20 0 10-15 20-10 4-22-7-6-7z" fill="#ff8a6a" stroke="#d95c44" stroke-width="3" stroke-linejoin="round"/>`);
+ if(a==2){const m=lg('#8f9ae0','#5a62b8'),mount=(x,y,w,h)=>P(`M${x-w} ${y}L${x} ${y-h}l${w} ${h}z`,m)+P(`M${x} ${y-h}l${w} ${h}h-${w*.8}l${w*.1}-${h*.4}z`,'#3b3f8a55')+P(`M${x} ${y-h}l${w*.3} ${h*.3}-${w*.1}-${h*.03}-${w*.08} ${h*.09}-${w*.12}-${h*.08}-${w*.1} ${h*.1}-${w*.16}-${h*.14}z`,'#fff');
+  o=sky('#3b3f94','#8a7fd0','#f6c9dc')+glow(640,420,520,'#ffd9e6',.7)+many(40,()=>C(r()*1200,r()*260,1+r()*2,'#fff',`opacity="${.3+r()*.6}"`))+cloud(230,170,1.7,.75,lg('#c8c6f4','#8f8cd4'))+cloud(900,130,2,.8,lg('#c8c6f4','#8f8cd4'))+P('M850 190l-50 96h38l-26 80 84-108h-40l32-68z','#ffe66a',`stroke="#fff6c0" stroke-width="5"`)+glow(850,280,150,'#fff0a0',.5)+mount(240,640,300,380)+mount(980,650,330,430)+mount(600,650,280,300)+many(9,i=>cloud(i*150,610+r()*40,1.1+r()*.5,.95,lg('#ffffff','#cfc8f2')))+hill(680,50,lg('#d9d2fa','#9a92dc'),1.6)+many(16,()=>`<g transform="translate(${r()*1200} ${690+r()*90}) scale(${.7+r()*.6})"><path d="M0-44l14 18-5 28H-9l-5-28z" fill="${lg('#c8f4ff','#7f8cf0')}"/><path d="M0-44l3 18-3 28 9 0 5-28z" fill="#0002"/></g>`)}
+ if(a==3)o=sky('#5a1f4a','#d2503c','#ffc56a')+glow(610,250,460,'#ffd27a',.85)+many(5,i=>`<circle cx="${560+i*34}" cy="${120-i*22}" r="${60+i*16}" fill="#5a2a44" opacity=".${5-i%3}"/>`)+P('M120 660Q380 480 500 220h220q130 270 420 440z',lg('#7a3350','#4a1f3c'))+P('M720 220q130 270 420 440H760q60-240-40-440z','#0002')+P('M500 220h220l-22 60-34-26-20 130-34-90-26 180-30-200-28 40z',lg('#fff0a0','#ff8a2a','#e8402a'))+`<ellipse cx="610" cy="222" rx="110" ry="17" fill="#fff2b0"/>`+hill(620,70,lg('#8a3a48','#5a2238'),2)+P('M0 690q200-40 420-6t400-8 380 0v44q-200 26-400 6t-400 10-400-4z',lg('#ffe07a','#ff7a1f'))+hill(740,20,lg('#7a3246','#3c1628'),4)+many(12,()=>{const x=r()*1200,s=.6+r();return`<path transform="translate(${x} ${760+r()*30}) scale(${s})" d="M-46 10l14-46 24-14 30 12 22 48z" fill="${lg('#8a5058','#3f1c30')}"/>`})+many(60,()=>C(r()*1200,r()*700,1.5+r()*4,['#ffd86a','#ff9a3a','#fff0b0'][r()*3|0],`opacity="${.4+r()*.6}"`));
+ if(a==4)o=sky('#0f1244','#3b2a86','#a04aa8')+many(150,()=>C(r()*1200,r()*520,.8+r()*2.4,'#fff',`opacity="${.3+r()*.7}"`))+`<g opacity=".55">${P('M-20 330q260-190 560-90t700-130v90q-360 170-700 110T-20 440z',lg('#7affd8','#7a5aff00'))}</g>`+glow(250,180,230,'#ffeeb0',.7)+C(250,180,82,bg('#fffbe0','#ffd98a'))+C(222,160,14,'#e8c27a55')+C(276,206,20,'#e8c27a55')+C(268,150,9,'#e8c27a55')+P('M860 90l110 60M1000 40l70 40','none','stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"')+hill(560,150,lg('#4a3a9c','#33256e'),2.2)+hill(630,80,lg('#6a4cc0','#40308a'),.6)+[[80,680,1.3],[1120,670,1.5],[330,630,.7],[900,625,.75]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})">${[[-34,70,-14],[0,120,0],[34,86,12]].map(([X,h,k])=>`<g transform="translate(${X} 0) rotate(${k})"><path d="M-16 0V-${h*.7}L0-${h}l16 ${h*.3}V0z" fill="${lg('#b8f6ff','#7a6aff')}"/><path d="M0 0V-${h}l16 ${h*.3}V0z" fill="#2a1a6a44"/></g>`).join('')}</g>`).join('')+hill(710,34,lg('#7f5ad8','#36267e'),3.4)+many(40,()=>C(r()*1200,560+r()*230,2+r()*4,'#c8fff0',`opacity="${.3+r()*.6}"`))+blades(770,110,'#4a35a0',30);
+ return `<svg viewBox="0 0 1200 800" width="1200" height="800" preserveAspectRatio="xMidYMax slice"><defs>${D.join('')}</defs>${o}</svg>`}
+
+/* ---------- 地圖上走路的隊長 ---------- */
+function walkV(i,dir,fr){const k=KIDS[i],H=k.hair,g=k.h,sd=dir=='left',up=dir=='up',a=fr==1?7:0,b=fr==2?7:0;DEF={};let o=`<ellipse cx="50" cy="128" rx="28" ry="6" fill="#0003"/>`;const sh=k.hat;
+ const leg=(x,l,c)=>q(`M${x-8} 92h16v${28-l}h-16z`,c,2.4)+q(`M${x-10} ${118-l}q0-6 6-6h8q8 0 8 10H${x-10}z`,sh,2.4),low=g=='long'?k.skin:k.low;
+ if(sd){o+=leg(44+(fr==1?9:fr==2?-7:3),fr?3:0,low)+leg(54-(fr==1?9:fr==2?-7:0),fr?3:0,low);if(g=='long')o+=q('M60 34q26 30 14 64l-24-4z',H,2.4);if(g=='buns')o+=q('M70 46q26 6 20 34-16-2-24-22z',H,2.4);
+  o+=q('M34 72q16-6 32 0l3 26H32z',k.top,2.4)+q('M62 72q14 2 13 24l-12 1z',g=='long'?'#e87aa0':k.hat,2.4)+(g=='long'?q('M32 90h36l4 12H28z',k.low,2.4):'')+at(48,76,1,q('M-5 0h11l2 18q-7 6-13 0z',k.top,2.4)+el(1,20,5.5,5.5,'#fff4e0',2.4),1,fr==1?22:fr==2?-22:0);
+  o+=ball(50,44,31,29,k.skin,k.sh)+el(30,48,4.6,8,INK)+el(29,52,3,4,k.e)+el(28.5,45,2,2.6,'#fff')+el(38,60,5,3,'#ff9a90')+ln('M23 60q4 3 8 1',INK,2.2)+q('M44 16Q84 12 82 50 80 66 66 66 60 50 48 40 40 32 34 30z',H,2.4);
+  if(g=='spiky')o+=q('M26 34 20 20l12 2L34 4l14 9L60 0l6 13 16-2-4 14 12 6-10 8z',H,2.4)+q('M22 30Q52 20 82 34v8Q52 28 22 38z',INK,2)+el(33,30,8,7,'#8fe0ff',3);else if(g=='long')o+=q('M22 30Q26 6 58 8 88 12 84 34 54 20 22 30z',sh,2.4)+q('M56 9l3-8 6 8z',sh,2);else o+=q('M24 32Q26 6 54 6 84 10 82 36z',sh,2.4)+q('M10 36Q22 24 60 31v7Q30 34 12 42 6 42 10 36z',g=='bowl'?'#fff4e0':sh,2.4)}
+ else{if(g=='buns')o+=q('M24 40Q2 46 8 76 22 72 32 54zM76 40q22 6 16 36-14-4-24-22z',H,2.4);if(g=='long')o+=q('M20 36Q10 80 24 98H76Q90 80 80 36z',H,2.4);
+  o+=leg(40,a,low)+leg(60,b,low)+at(33,76,1,q('M-6 0h11l1 18q-7 6-13 0z',k.top,2.4)+el(-1,20,5.5,5.5,'#fff4e0',2.4),1,14+(b-a)*1.6)+at(67,76,1,q('M-5 0H6l1 18q-6 6-12 0z',k.top,2.4)+el(1,20,5.5,5.5,'#fff4e0',2.4),1,-14+(b-a)*1.6)+q('M32 73q18-6 36 0l2 25H30z',k.top,2.4)+(g=='long'?q('M31 90h38l5 12H26z',k.low,2.4):'');
+  if(up)o+=q('M36 74h28q5 12 2 24H34q-3-12 2-24z',g=='long'?'#e87aa0':k.hat,2.4)+q('M39 86h22v9H39z','#fff4e0',2)+ball(50,43,32,30,H,lerp(H,'#120c24',.5));else{o+=q('M44 72h12l-2 26h-8z','#fff4e0',2)+ball(50,45,32,29,k.skin,k.sh)+[36,64].map(X=>el(X,49,5.6,8.4,INK)+el(X,53,3.8,4.4,k.e)+el(X-1.8,45.500,2.4,2.8,'#fff')).join('')+el(27,60,4.500,3,'#ff9a90')+el(73,60,4.500,3,'#ff9a90')+ln('M46 62q4 4 8 0',INK,2.2)+q('M19 48Q16 14 50 14t31 34Q76 36 66 34L58 41 50 34 42 41 34 34Q24 36 19 48z',H,2.4)}
+  if(g=='spiky')o+=q(`M20 ${up?46:36} 8 28l12-4-5-14 15 4 5-15 14 10L64 0l3 14 16-4-5 14 13 5-11 ${up?17:8}${up?'Q50 58 20 46':'-8-6-9 6-9-7-9 7-9-6'}z`,H,2.4)+q('M20 32Q50 20 80 32v7Q50 28 20 39z',up?sh:INK,2)+(up?'':el(39,32,9,7,'#8fe0ff',3)+el(61,32,9,7,'#8fe0ff',3)+el(36,30,3,2,'#fff')+el(58,30,3,2,'#fff'));
+  else if(g=='long')o+=q('M16 32Q18 6 52 7 86 8 84 32 50 20 16 32z',sh,2.4)+q('M48 8l3-8 6 8z',sh,2)+(up?'':el(72,18,5,5,'#ff7aa8',2));else o+=q(up?'M18 42Q16 6 50 6t32 36Q50 52 18 42z':'M18 33Q18 5 50 5t32 28z',sh,2.4)+(up?'':q('M13 37Q50 20 87 37q-2 7-8 5Q50 30 21 42q-6 2-8-5z',g=='bowl'?'#fff4e0':sh,2.4)+el(50,19,7,6.500,'#fff4e0',2))}
+ return `<svg viewBox="0 -8 100 144"><defs>${Object.values(DEF).join('')}</defs>${o}</svg>`}
+
+/* ---------- 高清島嶼地圖：19 x 69 格，由下往上五個區域 ---------- */
+const MW=19,MH=69,TS=64,DIR={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+/* 地面、暗、亮、路、路邊、草叢亮、草叢暗、樹亮、樹暗、水、水深、屋頂 */
+const PAL=[['#8fdb6c','#74c658','#a9ea86','#f2dfae','#cfae72','#5cc45a','#2f8f45','#84da6a','#2f8648','#7fdcf6','#3a9be0','#f0664a'],['#fbe6b0','#eccb88','#fff3d0','#fffaea','#e0c592','#8fd46a','#4a9a48','#7fdc8a','#2f9060','#8ff0f0','#2fa8dc','#3a90cc'],['#d3cdf6','#b9b0ea','#e8e3ff','#fbf9ff','#c2b8ea','#9aa4f0','#5f68c4','#aeb8ff','#6670cc','#c2e4ff','#6f9ef0','#f4b93a'],['#dca070','#c08254','#ecb88a','#f8dfba','#c4925e','#f0884a','#b0442a','#c07a62','#6a3236','#ffe27a','#ff7a24','#8a4a78'],['#6a74c4','#5660ac','#7f8ad8','#c4baf0','#8f86c8','#4cc0b0','#1f7470','#6a80e0','#2f3c8c','#a8c0ff','#3f58cc','#f6c84a']];
+const NPC=['草叢裡有野生怪獸，走進去看看！','答對題目，就能用泡泡收服怪獸。','夥伴升級以後會進化喔！','打開選單，可以換夥伴、看圖鑑。','最後一個道場很厲害，加油！'];
+let M,land,me2,held='',raf=0,last=0,steps=0,evo=false,talking=null;
+const reg=y=>Math.max(0,Math.min(4,4-Math.floor((y-2)/13)));
+function terrain(){M=Array.from({length:MH},(_,y)=>Array.from({length:MW},(_,x)=>x<2||x>16||y<2||y>66?'T':'.'));const set=(x,y,c)=>M[y][x]=c,box=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,c)};
+ for(let r=0;r<5;r++){const y=2+(4-r)*13,L=r%2==0,gx=L?3:11,ox=L?11:3,d=gx+2;
+  box(9,y,1,13,'P');box(Math.min(d,9),y+7,Math.abs(9-d)+1,1,'P');box(d,y+6,1,1,'P');
+  box(2,y,15,1,'=');set(9,y,r==4?'O':'g');box(gx,y+2,5,4,'H');set(d,y+5,'D');set(d-1,y+6,'S');set(L?10:8,y+8,'N');
+  box(ox,y+2,5,4,'G');set(ox+(L?4:0),y+2,'T');box(gx,y+9,5,3,'G');box(ox+1,y+9,3,2,'W');
+  for(const [i,j] of[[ox,y+7],[ox+3,y+7],[8,y+3],[10,y+5],[ox+4,y+11],[L?10:8,y+10],[8,y+12],[gx+3,y+8]])if(M[j][i]=='.')set(i,j,'*');
+  for(const [i,j] of[[ox+(L?5:-1),y+9],[gx+(L?-1:5),y+8]])if(M[j]&&M[j][i]=='.')set(i,j,'R')}
+ box(9,66,1,1,'P')}
+
+const shut=y=>D().open<reg(y)+1;
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+const vg=(x,y,h,...c)=>{const g=x.createLinearGradient(0,y,0,y+h);c.forEach((v,i)=>g.addColorStop(i/(c.length-1),v));return g},rgd=(x,a,b,r,c,d)=>{const g=x.createRadialGradient(a-r*.35,b-r*.4,r*.1,a,b,r*1.1);g.addColorStop(0,c);g.addColorStop(1,d);return g};
+const disc=(x,a,b,r,s,f)=>{x.beginPath();x.ellipse(a,b,r,s,0,0,7);x.fillStyle=f;x.fill()};
+/* 一叢高草：front 是蓋在腳前面的那一排 */
+function tuft(x,X,Y,p,front,R){for(const row of front?[60]:[22,42,62])for(let i=0;i<7;i++){const a=X+4+i*9.500+(row==42?4:0)+R()*3,h=22+R()*12,b=(R()-.5)*14;x.beginPath();x.moveTo(a-5,Y+row);x.quadraticCurveTo(a-2+b*.3,Y+row-h*.6,a+b,Y+row-h);x.quadraticCurveTo(a+4+b*.2,Y+row-h*.4,a+5,Y+row);x.closePath();x.fillStyle=vg(x,Y+row-h,h,i%3?p[5]:lerp(p[5],'#ffffff',.25),p[6]);x.fill()}}
+function drawLand(){land=document.createElement('canvas');land.width=MW*TS;land.height=MH*TS;const x=land.getContext('2d'),R=seed(77),each=f=>{for(let y=0;y<MH;y++)for(let i=0;i<MW;i++)f(i,y,M[y][i],PAL[V().g[reg(y)].a],i*TS,y*TS)},T=TS;
+ /* 地面：整片柔和的色塊與小草 */
+ for(let r=0;r<5;r++){const p=PAL[V().g[r].a],y=r==4?0:(2+(4-r)*13)*T,h=(r==4?15:r==0?15:13)*T;x.fillStyle=p[0];x.fillRect(0,y,land.width,h);x.save();x.beginPath();x.rect(0,y,land.width,h);x.clip();for(let i=0;i<70;i++){x.globalAlpha=.35;disc(x,R()*land.width,y+R()*h,40+R()*90,24+R()*40,R()<.5?p[1]:p[2])}x.globalAlpha=1;
+  for(let i=0;i<230;i++){const a=R()*land.width,b=y+R()*h;x.strokeStyle=R()<.5?p[1]:lerp(p[1],p[6],.35);x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(a-5,b-9);x.lineTo(a,b);x.lineTo(a+1,b-13);x.moveTo(a,b);x.lineTo(a+7,b-8);x.stroke()}x.restore()}
+ /* 路與水：同類的格子連成一片，邊緣圓滑 */
+ const join=(set,g,col)=>each((i,y,c,p,X,Y)=>{if(!set.includes(c))return;x.fillStyle=col(p);rr(x,X-g,Y-g,T+g*2,T+g*2,22+g);x.fill();for(const [a,b] of[[1,0],[0,1]])if(set.includes((M[y+b]||[])[i+a]||'?')){x.fillRect(X-g+(a?T/2:0),Y-g+(b?T/2:0),a?T:T+g*2,b?T:T+g*2)}});
+ join('PgDO',5,p=>p[4]);join('PgDO',-1,p=>p[3]);
+ each((i,y,c,p,X,Y)=>{if('PgO'.includes(c))for(let k=0;k<4;k++)disc(x,X+8+R()*48,Y+8+R()*48,2+R()*4,1.5+R()*2.5,lerp(p[4],p[3],.35))});
+ join('G',2,p=>lerp(p[6],p[5],.35));
+ join('W',9,p=>lerp(p[0],'#3a2a3a',.28));join('W',4,()=>'#ffffffd0');
+ for(let r=0;r<5;r++){const p=PAL[V().g[r].a],L=r%2==0,X=((L?11:3)+1)*T,Y=(2+(4-r)*13+9)*T;x.fillStyle=vg(x,Y,T*2,p[9],p[10]);rr(x,X,Y,T*3,T*2,22);x.fill();x.strokeStyle='#ffffffa0';x.lineWidth=3.5;x.lineCap='round';for(let k=0;k<11;k++){const a=X+16+R()*140,b=Y+16+R()*96;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+8,b-5,a+16+R()*10,b);x.stroke()}}
+ each((i,y,c,p,X,Y)=>{
+  if(c=='*')for(const [a,b,h,s] of[[18,22,'#ff7fa6',1],[45,42,'#fff',.85],[40,14,'#ffb347',.7]]){x.fillStyle='#0000001c';x.beginPath();x.ellipse(X+a+2,Y+b+9*s,9*s,4*s,0,0,7);x.fill();for(let k=0;k<5;k++)disc(x,X+a+7*s*Math.cos(k*1.257),Y+b+7*s*Math.sin(k*1.257),5.500*s,5.500*s,h);disc(x,X+a,Y+b,4.5*s,4.5*s,'#ffd84a')}});
+ each((i,y,c,p,X,Y)=>{if(c=='G')tuft(x,X,Y,p,0,R)});
+ /* 石頭、柵欄、告示牌、獎盃 */
+ each((i,y,c,p,X,Y)=>{
+  if(c=='R'){disc(x,X+34,Y+52,28,8,'#0003');x.fillStyle=vg(x,Y+10,44,'#d9d6e6','#7f7a94');x.beginPath();x.moveTo(X+6,Y+50);x.quadraticCurveTo(X+4,Y+24,X+22,Y+14);x.quadraticCurveTo(X+46,Y+6,X+56,Y+28);x.quadraticCurveTo(X+62,Y+46,X+56,Y+52);x.closePath();x.fill();disc(x,X+24,Y+24,10,5,'#ffffff70')}
+  if(c=='='||c=='g'){const G=c=='g',o=G&&!shut(y),w=G?['#ff9a7a','#d2452f']:['#f0c892','#a8703e'];x.fillStyle='#0000001f';x.fillRect(X,Y+50,T,8);if(!o)for(const b of[18,36]){x.fillStyle=vg(x,Y+b,11,w[0],w[1]);x.fillRect(X,Y+b,T,11);x.fillStyle='#ffffff50';x.fillRect(X,Y+b,T,3)}for(const a of o?[-6,58]:[6,38]){x.fillStyle=vg(x,Y,56,G?'#ffe08a':'#ffe0b4',G?'#e09a2a':'#a8703e');x.beginPath();x.moveTo(X+a,Y+56);x.lineTo(X+a,Y+12);x.quadraticCurveTo(X+a+8,Y-2,X+a+16,Y+12);x.lineTo(X+a+16,Y+56);x.closePath();x.fill();x.fillStyle='#ffffff60';x.fillRect(X+a+3,Y+14,3,36)}if(G&&!o){disc(x,X+32,Y+33,13,13,'#fff4c8');disc(x,X+32,Y+33,10,10,'#e8a02a');x.fillStyle='#7a4a12';x.fillRect(X+30,Y+29,4,10)}}
+  if(c=='S'){disc(x,X+34,Y+58,18,5,'#0003');x.fillStyle=vg(x,Y+34,24,'#b07a48','#7a4e2a');x.fillRect(X+28,Y+34,8,24);x.fillStyle=vg(x,Y+6,36,'#ffe2b4','#d9a066');rr(x,X+6,Y+6,52,34,8);x.fill();x.strokeStyle='#8a5a30';x.lineWidth=3;x.stroke();x.lineWidth=4;x.beginPath();x.moveTo(X+16,Y+18);x.lineTo(X+48,Y+18);x.moveTo(X+16,Y+28);x.lineTo(X+38,Y+28);x.stroke()}
+  if(c=='O'){disc(x,X+32,Y+58,26,7,'#0003');x.fillStyle=vg(x,Y+42,16,'#c8cee4','#7a84a8');rr(x,X+12,Y+42,40,16,5);x.fill();x.fillStyle=vg(x,Y-6,46,'#fff2a8','#f0a020');x.beginPath();x.moveTo(X+12,Y-6);x.lineTo(X+52,Y-6);x.quadraticCurveTo(X+50,Y+26,X+36,Y+30);x.lineTo(X+38,Y+42);x.lineTo(X+26,Y+42);x.lineTo(X+28,Y+30);x.quadraticCurveTo(X+14,Y+26,X+12,Y-6);x.fill();x.strokeStyle='#f0a020';x.lineWidth=5;x.beginPath();x.arc(X+10,Y+8,9,1.2,5);x.moveTo(X+58,Y+16);x.arc(X+54,Y+8,9,1.2,-1.2,true);x.stroke()}});
+ /* 道場 */
+ for(let r=0;r<5;r++){const p=PAL[V().g[r].a],X=(r%2?11:3)*T,Y=(4+(4-r)*13)*T,W=T*5,won=D().best[r]>=80,c=p[11],cd=lerp(c,'#2a1238',.4),cl=lerp(c,'#ffffff',.35);
+  x.fillStyle='#00000026';x.beginPath();x.ellipse(X+W/2+14,Y+250,W*.54,24,0,0,7);x.fill();
+  x.fillStyle=vg(x,Y+80,176,'#fffaf0','#f0dcc0');rr(x,X+18,Y+76,W-36,178,10);x.fill();x.fillStyle='#8a5a6a22';x.fillRect(X+W-78,Y+96,60,158);x.fillStyle=lerp(c,'#ffffff',.55);x.fillRect(X+18,Y+230,W-36,24);
+  for(const a of[44,W-104]){x.fillStyle='#fff';rr(x,X+a-5,Y+126,70,62,10);x.fill();x.fillStyle=vg(x,Y+130,54,'#bdf0ff','#5fb4ea');rr(x,X+a,Y+131,60,52,7);x.fill();x.fillStyle='#ffffff90';x.beginPath();x.moveTo(X+a+8,Y+178);x.lineTo(X+a+34,Y+134);x.lineTo(X+a+46,Y+134);x.lineTo(X+a+20,Y+178);x.fill();x.fillStyle='#fff';x.fillRect(X+a+28,Y+130,4,54);x.fillStyle=cd;rr(x,X+a-6,Y+186,72,10,5);x.fill();for(let k=0;k<4;k++)disc(x,X+a+8+k*15,Y+184,7,6,['#ff7fa6','#ffd84a','#fff','#ff9a5a'][k])}
+  x.fillStyle='#fff';rr(x,X+W/2-40,Y+138,80,118,20);x.fill();x.fillStyle=vg(x,Y+146,110,lerp(c,'#ffffff',.1),cd);rr(x,X+W/2-33,Y+146,66,112,16);x.fill();x.fillStyle='#ffffff30';rr(x,X+W/2-28,Y+152,24,100,10);x.fill();x.fillStyle='#0003';x.fillRect(X+W/2-1.5,Y+148,3,108);disc(x,X+W/2-9,Y+206,4,4,'#ffe08a');disc(x,X+W/2+9,Y+206,4,4,'#ffe08a');
+  /* 屋頂 */
+  x.fillStyle=vg(x,Y-26,130,cl,c,cd);x.beginPath();x.moveTo(X+44,Y-22);x.quadraticCurveTo(X+W/2,Y-42,X+W-44,Y-22);x.lineTo(X+W+8,Y+88);x.quadraticCurveTo(X+W/2,Y+112,X-8,Y+88);x.closePath();x.fill();x.save();x.clip();x.strokeStyle='#0000001a';x.lineWidth=4;for(let a=-4;a<=4;a++){x.beginPath();x.moveTo(X+W/2+a*26,Y-40);x.lineTo(X+W/2+a*41,Y+112);x.stroke()}for(const b of[10,46]){x.beginPath();x.moveTo(X-10,Y+b);x.quadraticCurveTo(X+W/2,Y+b+18,X+W+10,Y+b);x.stroke()}x.restore();x.strokeStyle='#ffffff88';x.lineWidth=5;x.beginPath();x.moveTo(X+48,Y-19);x.quadraticCurveTo(X+W/2,Y-38,X+W-48,Y-19);x.stroke();
+  disc(x,X+W/2,Y+52,43,43,'#00000022');disc(x,X+W/2,Y+48,42,42,'#fff');disc(x,X+W/2,Y+48,35,35,rgd(x,X+W/2,Y+48,35,won?'#fff6c0':'#e4fbff',won?'#ffb52e':'#6fc6f2'));x.fillStyle=won?'#fff':'#ffd34d';x.strokeStyle='#e0962a';x.lineWidth=2.5;x.beginPath();for(let k=0;k<10;k++){const s=k%2?10:22,t=k*Math.PI/5-Math.PI/2;x.lineTo(X+W/2+s*Math.cos(t),Y+48+s*Math.sin(t))}x.closePath();x.fill();x.stroke()}
+ /* 樹 */
+ each((i,y,c,p,X,Y)=>{if(c!='T')return;const s=.92+R()*.16;disc(x,X+36,Y+58,30,9,'#00000030');x.fillStyle=vg(x,Y+30,30,'#a87448','#6a4226');x.beginPath();x.moveTo(X+25,Y+60);x.lineTo(X+27,Y+28);x.lineTo(X+38,Y+28);x.lineTo(X+41,Y+60);x.fill();for(const [a,b,r] of[[14,22,19],[50,22,19],[32,30,20],[32,2,25]]){const rr2=r*s;disc(x,X+a,Y+b+2,rr2,rr2,lerp(p[8],'#1a1438',.25));disc(x,X+a,Y+b,rr2,rr2,rgd(x,X+a,Y+b,rr2,p[7],p[8]))}x.globalAlpha=.35;disc(x,X+24,Y-8,10,6,'#fff');disc(x,X+8,Y+14,5,3,'#fff');x.globalAlpha=1});
+ for(const k in front)delete front[k]}
+const front={},frontGrass=a=>front[a]=front[a]||(()=>{const c=document.createElement('canvas');c.width=TS+12;c.height=TS;tuft(c.getContext('2d'),6,0,PAL[a],1,seed(9));return c})();
+const person=(i,dir,fr)=>{const d=dir=='right'?'left':dir;return sprite(`w${i}${d}${fr}`,()=>walkV(i,d,fr),200,288)};
+const solid=(x,y)=>{const c=(M[y]||[])[x];return !c||'T=WSNHRO'.includes(c)||c=='g'&&shut(y)};
+let petKey='';
+function world(){hush();G=null;ver(P.ver);terrain();drawLand();P.pos=P.pos||{};let p=P.pos[P.ver];if(!p||solid(p[0],p[1])||M[p[1]][p[0]]=='D')p=p&&M[p[1]]&&M[p[1]][p[0]]=='D'?[p[0],p[1]+1]:[9,65];
+ me2={x:p[0],y:p[1],fx:p[0],fy:p[1],t:1,dir:'down',path:[],bx:p[0],by:p[1],bfx:p[0],bfy:p[1]};held='';talk();show('world');$('wn').textContent=V().n;where();pet();cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop);
+ if(!P.bud){const o=V().o;talk('你好，隊長！先選一隻怪獸當夥伴。',[0,1,2].map(i=>[mon(i+o,1)+nm(i+o,1),()=>{P.bud=(i+o)+'-1';P.pals[P.bud]=1;save();pet();beep([[523,0,.15],[659,.12,.15],[784,.24,.3]]);talk('用方向鍵走路。走進草叢會遇到怪獸，走到道場門口可以挑戰！')},'pick']))}
+ else if(evo){evo=false;const [k,s]=buddy();P.bud=k+'-'+(s+1);P.pals[P.bud]=1;save();pet();beep([[392,0,.2],[523,.2,.2],[659,.4,.2],[784,.6,.5]]);talk(`恭喜！${nm(k,s)}進化成${nm(k,s+1)}了！`,null,`<span class="old">${mon(k,s)}</span><span class="new">${mon(k,s+1)}</span>`)}}
+const pet=()=>{petKey='p'+buddy().join('-')};
+const where=()=>{const r=reg(me2.y);$('where').textContent=V().g[r].n};
+/* 對話框：opts=[[文字或圖, 動作, 樣式]] */
+function talk(t,opts,pic){const b=$('talk');held='';if(!t){talking=null;b.className='';b.innerHTML='';$('world').classList.remove('talking');return}me2.path=[];talking=opts&&opts.length?opts:[['好',null,'big']];
+ b.innerHTML=`${pic?`<div class="evo">${pic}</div>`:''}<p>${zy(t)}</p><div class="${talking[0][2]=='pick'?'picks':'keys'}">${talking.map((o,i)=>`<button class="${o[2]=='pick'?'':o[2]||'soft'}" data-o="${i}">${o[0]}</button>`).join('')}</div>`;b.className='box on';$('world').classList.add('talking');speak(t)}
+const reply=i=>{const o=talking&&talking[i];if(!o)return;beep([[600,0,.08]]);hush();talk();if(o[1])o[1]()};
+function look(){if(talking||me2.t<1)return;const [a,b]=DIR[me2.dir],x=me2.x+a,y=me2.y+b,c=(M[y]||[])[x],r=reg(y),g=V().g[r];
+ if(c=='N')talk(NPC[r]);else if(c=='S')talk(`${g.n}：${g.t}。`);else if(c=='g'&&shut(y))talk(`第 ${r+1} 關拿到 80 分，門就會打開。`);else if(c=='O')talk('這是冠軍獎盃！五個道場都過關，就是冠軍隊長。')}
+function step(dir){me2.dir=dir;const [a,b]=DIR[dir],x=me2.x+a,y=me2.y+b;if(solid(x,y)){me2.path=[];const c=(M[y]||[])[x];if(me2.bump!=x+','+y){me2.bump=x+','+y;if(c=='g'||c=='S'||c=='N'||c=='O')look()}return}
+ me2.bump='';me2.bfx=me2.bx;me2.bfy=me2.by;me2.bx=me2.x;me2.by=me2.y;me2.fx=me2.x;me2.fy=me2.y;me2.x=x;me2.y=y;me2.t=0}
+function landed(){P.pos[P.ver]=[me2.x,me2.y];save();where();const c=M[me2.y][me2.x],r=reg(me2.y);
+ if(c=='D'){const g=V().g[r];talk(`這裡是${g.n}！要挑戰嗎？`,[['挑戰',()=>start(r),'big'],['等一下',()=>step('down')]]);return}
+ if(c=='G'&&++steps>2&&Math.random()<.2){steps=0;me2.path=[];held='';start(r,true)}}
+function route(tx,ty){const key=(x,y)=>x+y*MW,from={},goal=solid(tx,ty)?[[tx,ty+1],[tx,ty-1],[tx-1,ty],[tx+1,ty]].filter(q=>!solid(...q)):[[tx,ty]];if(!goal.length)return;const Q=[[me2.x,me2.y]];from[key(me2.x,me2.y)]=null;let hit;
+ while(Q.length){const [x,y]=Q.shift();if(goal.some(g=>g[0]==x&&g[1]==y)){hit=[x,y];break}for(const d in DIR){const a=x+DIR[d][0],b=y+DIR[d][1];if(from[key(a,b)]===undefined&&!solid(a,b)&&(M[b][a]!='D'||a==tx&&b==ty)){from[key(a,b)]=[x,y,d];Q.push([a,b])}}}
+ if(!hit)return;const p=[];let c=hit;while(from[key(c[0],c[1])]){const f=from[key(c[0],c[1])];p.unshift(f[2]);c=f}if(solid(tx,ty))p.push(Object.keys(DIR).find(d=>hit[0]+DIR[d][0]==tx&&hit[1]+DIR[d][1]==ty));me2.bump='';me2.path=p}
+
+let cam={x:0,y:0,s:1};
+function loop(now){if(view!='world')return;raf=requestAnimationFrame(loop);const dt=Math.min(60,now-(last||now));last=now;
+ if(me2.t<1){me2.t=Math.min(1,me2.t+dt/210);if(me2.t>=1)landed()}if(view!='world')return;
+ if(me2.t>=1&&!talking){if(held){me2.path=[];step(held)}else if(me2.path.length)step(me2.path.shift())}
+ const cv=$('wv'),w=cv.clientWidth,h=cv.clientHeight,dp=Math.min(2,devicePixelRatio||1);if(!w||!h)return;const W=Math.round(w*dp),H=Math.round(h*dp);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
+ const z=Math.max(Math.min(76,Math.max(44,Math.min(w,h)/8.5)),w/MW),S=z*dp/TS,vw=W/S,vh=H/S,x=cv.getContext('2d'),e=me2.t,X=(me2.fx+(me2.x-me2.fx)*e)*TS,Y=(me2.fy+(me2.y-me2.fy)*e)*TS,fit=(p,v,m,c)=>Math.max(0,Math.min(m-v,p+32-v*c));
+ cam={x:fit(X,vw,MW*TS,.5),y:fit(Y,vh,MH*TS,h>w?.42:.5),s:z/TS};x.setTransform(S,0,0,S,-Math.round(cam.x*S),-Math.round(cam.y*S));x.imageSmoothingQuality='high';
+ x.drawImage(land,cam.x,cam.y,Math.min(vw+2,MW*TS-cam.x),Math.min(vh+2,MH*TS-cam.y),cam.x,cam.y,Math.min(vw+2,MW*TS-cam.x),Math.min(vh+2,MH*TS-cam.y));
+ const put=(im,a,b,ww,hh,flip,up=0)=>{if(!im)return;x.save();x.translate(a+32,b+58-up);if(flip)x.scale(-1,1);x.drawImage(im,-ww/2,-hh,ww,hh);x.restore()},hop=me2.t<1?Math.abs(Math.sin(e*Math.PI))*4:0;
+ const fr=me2.t<1&&e>.15&&e<.85?(me2.x+me2.y&1)+1:0,L=[{y:Y,f:()=>put(person(P.kid,me2.dir,fr),X,Y,72,104,me2.dir=='right',hop)}];
+ const bx=(me2.bfx+(me2.bx-me2.bfx)*e)*TS,by=(me2.bfy+(me2.by-me2.bfy)*e)*TS,[bk,bs]=buddy(),bd=bx<X-2||bx==X&&me2.dir=='right';if(bx!=X||by!=Y)L.push({y:by-1,f:()=>put(sprite(petKey,()=>monV(bk,bs).replace(/viewBox="[^"]*"/,v=>bs<4?`viewBox="${['','36 64 132 132','24 44 152 152','12 20 176 176'][bs]}"`:v),240,240),bx,by,70+bs*7,70+bs*7,bd,hop*1.5)});
+ for(let r=0;r<5;r++){const y=2+(4-r)*13+8,c=r%2?8:10,d=Math.abs(me2.x-c)>Math.abs(me2.y-y)?(me2.x<c?'left':'right'):me2.y<y?'up':'down';L.push({y:y*TS,f:()=>put(person((P.kid+1+r%3)%4,d,0),c*TS,y*TS,72,104,d=='right')})}
+ for(const q of L.sort((a,b)=>a.y-b.y))q.f();
+ for(const s of new Set([me2.x+','+me2.y,me2.fx+','+me2.fy,me2.bx+','+me2.by])){const [i,j]=s.split(',').map(Number);if(M[j][i]=='G')x.drawImage(frontGrass(V().g[reg(j)].a),i*TS-6,j*TS)}}
+
+/* ---------- 狀態與聲音 ---------- */
+const KEY='star-bubble-isle-1';
+let P={kid:0,open:0,best:[0,0,0,0,0],pals:{},mute:false,abc:{open:0,best:[0,0,0,0,0]},ver:'star',bud:null,xp:0},G=null,view='home',busy=false;
+try{P={...P,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+/* 舊紀錄（open、best）就是星泡學堂的進度，ABC 英語島 另外存 */
+const D=()=>P.ver=='abc'?P.abc:P, V=()=>VER[P.ver], buddy=()=>(P.bud||P.kid+'-1').split('-').map(Number), blv=()=>5+Math.floor(P.xp/10), nm=(k,s)=>MON[k].n[s-1];
+const ver=v=>{P.ver=v;save();document.body.classList.toggle('abc',v=='abc')};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+let AC;
+function beep(notes){if(P.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();notes.forEach(([f,t,d])=>{const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)})}catch(e){}}
+const syn=window.speechSynthesis;
+let keep=[],turn=0,noteT,cut=-1e9;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+try{syn&&syn.getVoices()}catch(e){}
+function note(t){$('note').textContent=t;$('note').className='on';clearTimeout(noteT);noteT=setTimeout(()=>$('note').className='',9000)}
+const NOTTS='這個 App 或瀏覽器不能朗讀。請用 Safari 或 Chrome 開啟遊戲。';
+function voice(en){const v=syn.getVoices(),f=r=>v.find(x=>r.test(x.lang.replace('_','-')));return en?f(/^en-US/i)||f(/^en/i):f(/^(zh|cmn).*TW/i)||f(/^(zh|cmn)(?!.*HK)/i)}
+/* check=true：使用者主動要聽，沒開始唸就說明原因 */
+function speak(t,check){if(P.mute){if(check)note('聲音關著。按右上角的「聲音關」打開。');return}
+ if(!syn){if(check)note(NOTTS);return}
+ t=t.replace(/[ㄅ-ㄩˊˇˋ˙]+/g,'').replace(/＋/g,'加').replace(/－/g,'減').replace(/＝ ？/g,'等於多少').replace(/＝/g,'等於').replace(/□/g,'空格').replace(/<br>/g,'').replace(/（　）|＿+/g,'，什麼，');
+ const id=++turn;let began=false;
+ const go=()=>{if(id!=turn)return;try{keep=[];
+  (t.match(/[A-Za-z][A-Za-z'’ .?!]*|[^A-Za-z]+/g)||[]).forEach(s=>{if(!/[A-Za-z0-9一-鿿]/.test(s))return;const u=new SpeechSynthesisUtterance(s.trim()),en=/^[A-Za-z]/.test(s),v=voice(en);u.lang=v?v.lang.replace('_','-'):en?'en-US':'zh-TW';if(v)u.voice=v;u.rate=.85;u.volume=1;u.onstart=()=>began=true;keep.push(u);syn.speak(u)});
+  if(syn.paused)syn.resume()}catch(e){}
+  if(check)setTimeout(()=>{if(id==turn&&!began&&!syn.speaking)note('朗讀沒有開始。請用 Safari 或 Chrome 開啟，並確認手機已安裝中文語音。')},3000)};
+ /* 剛取消就立刻唸，有些手機會整句不見，所以隔一下再唸 */
+ hush();turn=id;const w=150-(performance.now()-cut);w>0?setTimeout(go,w):go()}
+const hush=()=>{turn++;try{if(syn&&(syn.speaking||syn.pending)){syn.cancel();cut=performance.now()}}catch(e){}};
+
+function show(v){view=v;for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id==v)}
+function home(){hush();document.body.classList.remove('abc');scene(0);$('g-abc').innerHTML=mon(8,2)+mon(6,5)+mon(9,1);$('g-star').innerHTML=mon(2,1)+mon(4,5)+mon(3,2);
+ $('who').innerHTML=KIDS.map((k,i)=>`<button data-k="${i}" aria-pressed="${i==P.kid}">${kid(i)}${k.n}</button>`).join('');show('home')}
+function trainer(){const [k,s]=buddy(),d=D();$('trainer').innerHTML=`${mon(k,s)}<div><b class="num" style="float:right">Lv.${blv()}</b>夥伴 ${nm(k,s)}<span class="bar" role="img" aria-label="經驗 ${P.xp%10} / 10"><i style="width:${P.xp%10*10}%"></i></span><div id="badges" style="margin-top:8px">${d.best.map((b,i)=>medal(i,b>=80)).join('')}</div></div>`}
+function dex(){const o=V().o,b=buddy().join('-'),ks=[0,1,2,3,4].map(i=>i+o);$('palcount').textContent=`怪獸圖鑑 ${Object.keys(P.pals).filter(x=>ks.includes(+x.split('-')[0])).length} / 25　點收服的怪獸，換牠當夥伴`;
+ $('pallist').innerHTML=[1,2,3,4,5].flatMap(s=>ks.map((k,i)=>{const id=k+'-'+s,h=P.pals[id],no=String(o*5+(s-1)*5+i+1).padStart(3,'0');return`<button data-p="${id}" class="${h?'':'no'}" ${h?`aria-pressed="${id==b}"`:'disabled'}>${mon(k,s)}<small class="num">No.${no}</small>${h?nm(k,s):'？'}</button>`})).join('')}
+function map(){hush();G=null;ver(P.ver);const d=D(),g=V().g;scene(g[Math.min(d.open,4)].a);$('mt').textContent=V().n;$('src').textContent=V().note||'';
+ $('stops').innerHTML=g.map((s,i)=>{const lock=i>d.open,b=d.best[i];return`<button class="stop ${i==d.open&&b<80?'next':''}" data-l="${i}" ${lock?'disabled':''}>${mon(i+V().o,i+1)}<div><b>第 ${i+1} 關　${s.n}</b><span>${lock?`第 ${i} 關 80 分就能打開`:s.t}</span></div><em>${lock?'上鎖':b?`${b} 分`:'開始'}</em></button>`}).join('');
+ trainer();dex();$('wipe').textContent='清除這一區的紀錄';$('wipe').dataset.ask='';show('map')}
+function start(l,wild){let qs=build(l,P.ver);if(wild){qs=[qs[rnd(qs.length)]];qs[0].m=V().o+rnd(5)}G={l,wild,i:0,s:0,at:1,done:null,log:[],qs};beep(wild?[[330,0,.1],[494,.1,.1],[330,.2,.1],[494,.3,.1],[659,.4,.25]]:[[392,0,.12],[523,.12,.12],[659,.24,.25]]);scene(V().g[l].a);const w=$('wipein');w.className='';void w.offsetWidth;w.className='go';show('play');ask()}
+let shoutT;
+function ask(){const q=G.qs[G.i];busy=false;
+ $('q').innerHTML=zy(q.q,q.q);$('pic').className=q.k?'large':'';const many=q.o.some(o=>/[一-鿿]/.test(o)&&o.length>1);$('pic').innerHTML=q.p;const pa=PAL[V().g[G.l].a],pl=$('play');pl.className='screen on'+(q.o.some(o=>o.length>5)&&innerHeight>640&&innerWidth<innerHeight?' list':'');pl.style.setProperty('--pg',pa[0]);pl.style.setProperty('--pd',pa[1]);pl.style.setProperty('--pl',pa[2]);if($('sb').dataset.a!=V().g[G.l].a){$('sb').dataset.a=V().g[G.l].a;$('sb').innerHTML=tag('s-'+V().g[G.l].a)}
+ if(G.done==null){$('shout').innerHTML=zy(`${G.l==4?'傳說的':G.wild?'野生的':'道場的'}${nm(q.m,G.l+1)}出現了！`);$('shout').className='box on';clearTimeout(shoutT);shoutT=setTimeout(()=>$('shout').className='box',1500)}else $('shout').className='box';
+ $('mon').innerHTML=mon(q.m,G.l+1);$('mon').className='';$('mname').textContent=nm(q.m,G.l+1);$('mlv').textContent='Lv.'+(G.l*8+3+G.i);$('mty').textContent=MON[q.m].t;$('mty').style.background=TYPEC[q.m];$('hp').className='';$('hp').style.width='100%';own();
+ $('ans').innerHTML=q.o.map((o,i)=>`<button data-a="${i}" class="${o.length>5?'long':''}">${many?zy(o):o}</button>`).join('');
+ $('me').innerHTML=kid(P.kid,true);$('tip').className='';$('throw').innerHTML=zy('丟泡泡');$('score').textContent=G.wild?'野生':G.s+' 分';$('ball').style.opacity=0;$('ball').innerHTML=tag('b');
+ $('dots').innerHTML=G.qs.map((_,i)=>`<i class="${i<G.log.length?(G.log[i]?'ok':'no'):i==G.i?'now':''}"></i>`).join('');
+ aim(G.at);if(G.done!=null)reveal();else speak(q.v||q.q)}
+function own(){const [k,s]=buddy();$('bud').innerHTML=mon(k,s);$('bud').className='';$('bname').textContent=nm(k,s);$('blv').textContent='Lv.'+blv();$('xp').style.width=P.xp%10*10+'%'}
+function aim(n){if(busy||G.done!=null)return;G.at=Math.max(0,Math.min(2,n));[...$('ans').children].forEach((b,i)=>b.classList.toggle('aim',i==G.at))}
+const mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+/* 左右移動或點選項時，把那一句唸出來 */
+function move(n){const was=G.at;aim(n);const q=G.qs[G.i];if(q.k=='s'&&G.done==null&&!busy&&(G.at!=was||n==was))speak(q.o[G.at])}
+function settle(ok,g){g.log.push(ok);if(ok){g.s+=10;const q=g.qs[g.i];P.pals[q.m+'-'+(g.l+1)]=1;P.xp++;const bs=buddy()[1];if(P.xp%10==0&&bs<5&&blv()>=[0,7,10,13,16][bs])evo=true;save();beep([[523,0,.15],[659,.1,.15],[784,.2,.3]])}else beep([[260,0,.2],[210,.15,.3]]);busy=false;reveal(1)}
+function toss(){if(busy)return;if(G.done!=null)return next();
+ busy=true;hush();$('bud').className='hit';beep([[420,0,.12],[640,.08,.14]]);
+ const card=$('ans').children[G.at],a=mid($('me')),b=mid(card),T=(p,s)=>`translate(${p[0]}px,${p[1]}px) scale(${s})`,ok=G.qs[G.i].o[G.at]==G.qs[G.i].a,g=G,ball=$('ball');
+ const slow=!matchMedia('(prefers-reduced-motion:reduce)').matches,c=mid($('mon')),f=[{transform:T(a,.7),opacity:1},{transform:T(b,1.200),opacity:1,offset:ok?.5:.8}];
+ f.push(ok?{transform:T(c,$('mon').clientHeight/64),opacity:.75}:{transform:T([b[0],b[1]-20],1.900),opacity:0});
+ const ms=slow?(ok?800:520):60;ball.animate(f,{duration:ms,easing:'ease-out'});
+ setTimeout(()=>{if(G!==g)return;g.done=g.at;settle(ok,g)},ms)}
+function reveal(fresh){const q=G.qs[G.i],ok=q.o[G.done]==q.a;
+ [...$('ans').children].forEach((b,i)=>{b.classList.remove('aim');b.classList.toggle('right',q.o[i]==q.a);b.classList.toggle('wrong',i==G.done&&!ok)});
+ $('mon').className=ok?'joy':'nah';$('hp').style.width=ok?'0%':'100%';$('blv').textContent='Lv.'+blv();$('xp').style.width=P.xp%10*10+'%';$('score').textContent=G.wild?'野生':G.s+' 分';const d=$('dots').children[G.i];d.className=ok?'ok':'no';
+ $('tip').innerHTML='<div>'+zy((ok?`答對了！收服${nm(q.m,G.l+1)}。`:'差一點點！怪獸溜走了。')+q.x)+'</div>';$('tip').style.minHeight=$('ask').offsetHeight+'px';$('tip').className='on';$('play').classList.add('done');$('shout').className='box';
+ $('throw').innerHTML=zy(G.wild?'回島上':G.i==9?'看成績':'下一題');if(fresh)speak((ok?'答對了！':'差一點點！')+q.x)}
+function next(){if(G.wild)return world();if(G.i<9){G.i++;G.done=null;G.at=1;ask()}else finish()}
+function finish(){hush();const l=G.l,s=G.s,ok=s>=80,last=l==4,d=D(),had=d.best[l]>=80;d.best[l]=Math.max(d.best[l],s);if(ok)d.open=Math.max(d.open,Math.min(4,l+1));save();$('medal').innerHTML=ok?medal(l,1):'';
+ $('et').textContent=ok?(last?'恭喜你，全部過關！':had?'過關了！':'拿到新徽章！'):'再試一次，你可以的！';$('pts').textContent=s+' 分';
+ $('who2').innerHTML=ok&&last?mon(V().o,5)+kid(P.kid)+mon(4+V().o,5):kid(P.kid)+mon(...buddy());
+ $('em').textContent=ok?(last?`${KIDS[P.kid].n}是${V().n}的冠軍隊長！`:`${V().g[l+1].n}打開了，怪獸會變得更厲害。`):`答對 ${s/10} 題，要答對 8 題才能打開下一關。`;
+ const B=(id,t,c)=>`<button class="${c}" data-go="${id}">${t}</button>`;
+ $('btns').innerHTML=ok&&!last?B(l+1,'下一關','big')+B('map','回島上','soft'):ok?B('map','回島上','big')+B(l,'再玩一次','soft'):B(l,'再挑戰','big')+B('map','回島上','soft');
+ beep(ok?[[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.5]]:[[392,0,.2],[440,.2,.3]]);speak($('et').textContent+s+'分');show('end')}
+
+/* ---------- 操作 ---------- */
+$('who').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.kid=+b.dataset.k;save();[...$('who').children].forEach((x,i)=>x.setAttribute('aria-pressed',i==P.kid));beep([[600,0,.12]])};
+$('gates').onclick=e=>{const b=e.target.closest('button');if(!b)return;ver(b.dataset.m);beep([[523,0,.1],[784,.1,.2]]);world()};
+$('pallist').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;P.bud=b.dataset.p;save();[...$('pallist').children].forEach(x=>x.disabled||x.setAttribute('aria-pressed',x==b));trainer();beep([[600,0,.12],[800,.1,.15]])};
+$('swap').onclick=home;$('quit').onclick=world;$('back').onclick=world;$('wmenu').onclick=()=>{talk();map()};
+$('talk').onclick=e=>{const b=e.target.closest('button');if(b)reply(+b.dataset.o)};$('wa').onclick=()=>talking?talking.length<3&&reply(0):look();
+for(const b of $('dpad').children){const d=b.dataset.d,go=e=>{e.preventDefault();held=d;b.classList.add('down');try{b.setPointerCapture(e.pointerId)}catch(_){}},no=()=>{if(held==d)held='';b.classList.remove('down')};b.onpointerdown=go;b.onpointerup=b.onpointercancel=b.onlostpointercapture=no;b.onclick=e=>{if(!e.detail&&!talking&&me2.t>=1)step(d)};b.oncontextmenu=e=>e.preventDefault()}
+$('wv').onpointerdown=e=>{if(talking)return;const r=$('wv').getBoundingClientRect();route(Math.floor(((e.clientX-r.left)/cam.s+cam.x)/TS),Math.floor(((e.clientY-r.top)/cam.s+cam.y)/TS))};
+addEventListener('keyup',e=>{if(e.key=='Arrow'+held[0]?.toUpperCase()+held.slice(1))held=''});addEventListener('blur',()=>held='');
+$('stops').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)start(+b.dataset.l)};
+$('btns').onclick=e=>{const g=e.target.dataset.go;if(g)g=='map'?world():start(+g)};
+$('wipe').onclick=e=>{const b=e.currentTarget;if(!b.dataset.ask){b.dataset.ask=1;b.textContent='真的要清除嗎？再按一次';return}
+ const o=V().o,mine=x=>+x.split('-')[0]>=o&&+x.split('-')[0]<o+5;Object.assign(D(),{open:0,best:[0,0,0,0,0]});for(const x in P.pals)if(mine(x))delete P.pals[x];if(P.bud&&mine(P.bud))P.bud=null;save();map()};
+const mute=()=>{$('mute').textContent=P.mute?'聲音關':'聲音開';$('mute').setAttribute('aria-pressed',P.mute)};
+$('mute').onclick=()=>{P.mute=!P.mute;if(P.mute)hush();save();mute()};mute();
+$('say').onclick=()=>speak(G.qs[G.i].v||G.qs[G.i].q,true);
+$('test').onclick=()=>{if(P.mute){P.mute=false;save();mute()}beep([[523,0,.2],[659,.2,.2],[784,.4,.4]]);speak('你好，我們一起去冒險！ Hello!',true)};
+$('left').onclick=()=>move(G.at-1);$('right').onclick=()=>move(G.at+1);$('throw').onclick=toss;
+$('ans').onclick=e=>{const b=e.target.closest('button');if(b)move(+b.dataset.a)};
+addEventListener('keydown',e=>{
+ if(view=='world'){const d=/^Arrow/.test(e.key)?e.key.slice(5).toLowerCase():'';if(d){e.preventDefault();if(!talking)held=d}else if([' ','Enter'].includes(e.key)&&!(document.activeElement.closest&&document.activeElement.closest('button'))){e.preventDefault();if(!e.repeat)$('wa').onclick()}return}
+ if(view=='play'){if(e.key=='ArrowUp'||e.key=='ArrowDown'){e.preventDefault();move(G.at+(e.key=='ArrowUp'?-1:1))}else if(e.key=='ArrowLeft'){move(G.at-1);e.preventDefault()}else if(e.key=='ArrowRight'){move(G.at+1);e.preventDefault()}
+  else if([' ','Enter'].includes(e.key)){if(['quit','mute','say'].includes(document.activeElement.id))return;e.preventDefault();if(!e.repeat)toss()}}
+ else if(view=='home'&&(e.key=='ArrowLeft'||e.key=='ArrowRight')){$('who').children[(P.kid+(e.key=='ArrowLeft'?3:1))%4].click()}});
+
+if(!VER[P.ver])P.ver='star';if(!P.abc||!P.abc.best)P.abc={open:0,best:[0,0,0,0,0]};
+const boot=d=>{home();if(d&&d.G&&!d.G.qs.some(q=>q.k=='w')){ver(d.r||'star');G=d.G;scene(V().g[G.l].a);show('play');ask()}else if(d&&d.v=='map')map();else if(d&&(d.v=='world'||d.G))world()};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({v:view,r:P.ver,G:view=='play'?G:null}));
+hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data);
+}
+</script>
+</body>
+</html>
